@@ -40,7 +40,7 @@ echo "ctx:    ${CTX}"
 rm -rf "${CTX}"
 mkdir -p "${CTX}"
 
-# Sparse-checkout only this model's tree + keep Dockerfile at build root
+# Sparse-checkout only this model's tree
 TMP_GIT="${CTX}/.src"
 mkdir -p "${TMP_GIT}"
 git -C "${TMP_GIT}" init -q
@@ -61,21 +61,18 @@ if [[ ! -f "${UPSTREAM_DF}" ]]; then
   exit 1
 fi
 
-# Build context is the model folder (import_mhub_model.sh expects /app workspace
-# but upstream builds from dockerfiles/ with COPY of model via import script).
-# Upstream: docker build from models/<id>/dockerfiles with context often the
-# dockerfiles dir; import script clones into the image WORKDIR /app.
-#
-# We place a rewritten Dockerfile in CTX and use CTX as context; the RUN
-# import_mhub_model.sh still fetches from GitHub inside the build.
+# Put model definition in build context so we can COPY it (avoids broken
+# import_mhub_model.sh git merge against /app/.gitignore in the base image).
+mkdir -p "${CTX}/models"
+rm -rf "${CTX}/models/${MODEL_ID}"
+cp -a "${MODEL_DIR}" "${CTX}/models/${MODEL_ID}"
 
 cp "${UPSTREAM_DF}" "${CTX}/Dockerfile.orig"
-# Rewrite FROM + drop default-PyPI torch pins (base already has cu128).
-python3 - "${CTX}/Dockerfile.orig" "${CTX}/Dockerfile" "${BASE_TAG}" <<'PY'
+python3 - "${CTX}/Dockerfile.orig" "${CTX}/Dockerfile" "${BASE_TAG}" "${MODEL_ID}" <<'PY'
 import re
 import sys
 
-src, dst, base = sys.argv[1], sys.argv[2], sys.argv[3]
+src, dst, base, model_id = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 text = open(src, encoding="utf-8").read()
 text = re.sub(
     r"^FROM\s+mhubai/base(?::\S+)?\s*$",
@@ -84,59 +81,236 @@ text = re.sub(
     flags=re.M,
 )
 
+CU128 = "https://download.pytorch.org/whl/cu128"
+CU118 = "https://download.pytorch.org/whl/cu118"
+TORCH_NAME = re.compile(r"^(torch|torchvision|torchaudio)(==\S+)?$")
+
+# Replace import_mhub_model.sh with COPY from build context.
+text = re.sub(
+    r"^ARG\s+MHUB_MODELS_REPO\s*$",
+    "# [websub cu128] MHUB_MODELS_REPO unused — model tree is COPY'd",
+    text,
+    flags=re.M,
+)
+text = re.sub(
+    r"^RUN\s+buildutils/import_mhub_model\.sh\s+\S+\s+\$\{?MHUB_MODELS_REPO\}?\s*$",
+    f"COPY models/{model_id} /app/models/{model_id}",
+    text,
+    flags=re.M,
+)
+
+# ASAP / Ubuntu 20.04 py3.8 bits fail on our Ubuntu 24.04 base.
+text = text.replace("libpython3.8-dev", "python3-dev")
+text = re.sub(
+    r"\brm\s+ASAP-2\.1-py38-Ubuntu2004\.deb\b",
+    "rm -f ASAP-2.1-py38-Ubuntu2004.deb",
+    text,
+)
+# curl must fail the layer if the deb is missing
+text = text.replace(
+    'curl --remote-name --location "https://github.com/computationalpathologygroup/ASAP/releases/download/ASAP-2.1/ASAP-2.1-py38-Ubuntu2004.deb"',
+    'curl -fsSL --remote-name --location "https://github.com/computationalpathologygroup/ASAP/releases/download/ASAP-2.1/ASAP-2.1-py38-Ubuntu2004.deb"',
+)
+# WSI TF stack: NGC tensorrt pin is gone; replace the whole GPU-TF RUN with PyPI TF.
+text = re.sub(
+    r"RUN uv pip install -n -p \.venv38 pip\s*\\\s*"
+    r"&& uv run -p \.venv38 pip install --no-cache-dir\s*\\"
+    r".*?--extra-index-url https://pypi\.ngc\.nvidia\.com\s*",
+    (
+        "# [websub cu128] TF without NGC tensorrt (unavailable); best-effort CPU/partial GPU\n"
+        "RUN uv pip install -n -p .venv38 pip \\\n"
+        " && uv run -p .venv38 pip install --no-cache-dir tensorflow==2.11.0\n"
+    ),
+    text,
+    flags=re.S,
+)
+# Tiger ASAP venv: pin SimpleITK wheel before requirements (avoids source build on py3.8).
+text = text.replace(
+    "uv pip install -n -p .venv38 -r /vuno/requirements.txt",
+    "uv pip install -n -p .venv38 simpleitk==2.2.1 "
+    "&& uv pip install -n -p .venv38 -r /vuno/requirements.txt",
+)
+
+
+def flatten_run(block_lines: list[str]) -> str:
+    parts = []
+    for bl in block_lines:
+        raw = bl.rstrip()
+        if raw.endswith("\\"):
+            raw = raw[:-1].rstrip()
+        parts.append(raw)
+    return " ".join(parts)
+
+
+def split_and_cmds(flat: str) -> list[str]:
+    return [p.strip() for p in re.split(r"\s&&\s", flat) if p.strip()]
+
+
+def looks_like_old_torch_install(cmd: str) -> bool:
+    if "cu128" in cmd and "cu118" not in cmd and "cu116" not in cmd:
+        return False
+    return bool(
+        re.search(r"\btorch(vision|audio)?==", cmd)
+        or "torch_stable.html" in cmd
+        or "whl/cu116" in cmd
+        or "whl/cu118" in cmd
+        or re.search(r"\btorch==\S*\+cu11", cmd)
+    )
+
+
+def rewrite_install_cmd(cmd: str) -> list[str]:
+    if not looks_like_old_torch_install(cmd):
+        return [cmd]
+
+    is_pip = bool(re.search(r"\bpip3?\s+install\b", cmd))
+    is_uv = bool(re.search(r"\buv\s+pip\s+install\b", cmd))
+    if not (is_pip or is_uv):
+        return [cmd]
+
+    m = re.match(r"^(.*?\b(?:pip3?|uv\s+pip)\s+install)\s+(.*)$", cmd)
+    if not m:
+        return [cmd]
+    head, rest = m.group(1), m.group(2)
+    tokens = rest.split()
+
+    flags: list[str] = []
+    pkgs: list[str] = []
+    i = 0
+    while i < len(tokens):
+        t = tokens[i]
+        if t in ("-f", "--find-links", "--extra-index-url", "--index-url", "-i", "-p"):
+            if i + 1 < len(tokens):
+                flags.extend([t, tokens[i + 1]])
+                i += 2
+                continue
+        if t.startswith("-"):
+            flags.append(t)
+            i += 1
+            continue
+        pkgs.append(t)
+        i += 1
+
+    kept_flags: list[str] = []
+    i = 0
+    while i < len(flags):
+        t = flags[i]
+        if t in ("-f", "--find-links", "--extra-index-url", "--index-url", "-i"):
+            val = flags[i + 1] if i + 1 < len(flags) else ""
+            if "pytorch.org" in val or "cu116" in val or "cu118" in val:
+                i += 2
+                continue
+            kept_flags.extend([t, val])
+            i += 2
+            continue
+        kept_flags.append(t)
+        i += 1
+
+    torch_pkgs = [p for p in pkgs if TORCH_NAME.match(p.split("[", 1)[0])]
+    other = [p for p in pkgs if not TORCH_NAME.match(p.split("[", 1)[0])]
+    nested = bool(re.search(r"(?:-p\s+\S*\.venv|\.venv\d*)", cmd))
+    flag_s = (" " + " ".join(kept_flags)) if kept_flags else ""
+
+    if is_uv and nested and torch_pkgs:
+        names: list[str] = []
+        for p in torch_pkgs:
+            n = p.split("==", 1)[0].split("[", 1)[0]
+            if n not in names:
+                names.append(n)
+        # cu128 has no cp38 wheels — ASAP/.venv38 stacks stay on cu118.
+        py38 = bool(re.search(r"(python\s+3\.8|\.venv38|-p\s+3\.8)", cmd))
+        index = CU118 if py38 else CU128
+        # Skip torchaudio in nested envs: old pins fight modern cu128 indexes
+        # and SMIT/WSI paths do not need it.
+        order = [n for n in ("torch", "torchvision") if n in names]
+        out: list[str] = []
+        if order:
+            out.append(f"{head}{flag_s} --index-url {index} " + " ".join(order))
+        elif "torchaudio" in names and not order:
+            out.append(
+                "# [websub cu128] skipped nested torchaudio — not required / no wheel"
+            )
+        if other:
+            out.append(f"{head}{flag_s} " + " ".join(other))
+        return out or ["# [websub cu128] skipped empty nested torch rewrite"]
+
+    if torch_pkgs and not other:
+        return ["__COMMENT_SKIP_TORCH__"]
+    if torch_pkgs and other:
+        return [f"{head}{flag_s} " + " ".join(other)]
+    return [cmd]
+
+
+def rewrite_run_block(block_lines: list[str]) -> list[str]:
+    flat = flatten_run(block_lines)
+    if not looks_like_old_torch_install(flat):
+        return block_lines
+
+    run_prefix = "RUN "
+    body = flat
+    if flat.startswith("RUN "):
+        body = flat[4:]
+    elif not flat.startswith("RUN"):
+        return block_lines
+
+    cmds = split_and_cmds(body)
+    new_cmds: list[str] = []
+    comments: list[str] = []
+    for c in cmds:
+        for piece in rewrite_install_cmd(c):
+            if piece == "__COMMENT_SKIP_TORCH__":
+                comments.append(
+                    "# [websub cu128] skipped torch/vision/audio install — base has cu128"
+                )
+            elif piece.lstrip().startswith("#"):
+                comments.append(piece)
+            else:
+                new_cmds.append(piece)
+
+    out: list[str] = list(comments)
+    if not new_cmds:
+        return out or block_lines
+    if len(new_cmds) == 1:
+        out.append(run_prefix + new_cmds[0])
+        return out
+    out.append(run_prefix + new_cmds[0] + " \\")
+    for j, c in enumerate(new_cmds[1:]):
+        suf = " \\" if j < len(new_cmds) - 2 else ""
+        out.append(f" && {c}{suf}")
+    return out
+
+
 lines = text.splitlines()
 out: list[str] = []
+# After FROM, clear base .gitignore that breaks git-based imports (belt + suspenders)
+injected = False
 i = 0
 while i < len(lines):
     line = lines[i]
-    if re.search(r"\bpip3?\s+install\b", line):
+    if line.startswith("FROM ") and not injected:
+        out.append(line)
+        out.append(
+            "# [websub cu128] base ships /app/.gitignore which breaks git merge imports"
+        )
+        out.append("RUN rm -f /app/.gitignore")
+        injected = True
+        i += 1
+        continue
+    if line.startswith("RUN "):
         block = [line]
         while block[-1].rstrip().endswith("\\") and i + 1 < len(lines):
             i += 1
             block.append(lines[i])
-        joined = "\n".join(block)
-        if re.search(r"\btorch==", joined) and "cu128" not in joined:
-            header = None
-            pkgs: list[str] = []
-            for bl in block:
-                raw = bl.rstrip()
-                body = raw[:-1].rstrip() if raw.endswith("\\") else raw
-                if header is None:
-                    m = re.match(
-                        r"^(.*?pip3?\s+install(?:\s+--[^\s\\]+)*)\s*(.*)$",
-                        body,
-                    )
-                    if not m:
-                        header = body
-                        continue
-                    header = m.group(1).rstrip()
-                    rest = m.group(2).strip()
-                    if rest and not rest.startswith("torch=="):
-                        pkgs.append(rest)
-                    continue
-                tok = body.strip()
-                if tok.startswith("torch==") or not tok:
-                    continue
-                pkgs.append(tok)
-            assert header is not None
-            if not pkgs:
-                out.append(
-                    "# [websub cu128] skipped torch-only pip install — base has cu128"
-                )
-            elif len(pkgs) == 1:
-                out.append(f"{header} \\")
-                out.append(f"    {pkgs[0]}")
-            else:
-                out.append(f"{header} \\")
-                for j, pkg in enumerate(pkgs):
-                    suf = " \\" if j < len(pkgs) - 1 else ""
-                    out.append(f"    {pkg}{suf}")
-        else:
-            out.extend(block)
+        out.extend(rewrite_run_block(block))
         i += 1
         continue
     out.append(line)
     i += 1
+
+out.append("")
+out.append(
+    "# [websub cu128] ensure main venv keeps Blackwell-capable torch"
+)
+out.append(f"RUN uv pip install --index-url {CU128} --reinstall torch")
 
 open(dst, "w", encoding="utf-8").write("\n".join(out) + "\n")
 print(f"Wrote {dst}")

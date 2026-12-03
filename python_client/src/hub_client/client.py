@@ -252,24 +252,35 @@ def _env_str(name: str, default: str) -> str:
     return raw if raw else default
 
 
-def _tune_websocket_socket(ws: "aiohttp.ClientWebSocketResponse") -> None:
-    """Lift TCP send/receive buffer sizes on the aiohttp WS socket.
-
-    Called right after ``ws_connect``. Reaches into the writer's transport to
-    retrieve the underlying ``socket.socket`` and applies the configured
-    ``SO_RCVBUF`` / ``SO_SNDBUF`` values. Failures are non-fatal.
-    """
-    rcv = HUB_CLIENT_WS_SOCKET_RCVBUF_BYTES
-    snd = HUB_CLIENT_WS_SOCKET_SNDBUF_BYTES
-    if rcv <= 0 and snd <= 0:
-        return
+def _websocket_transport_socket(
+    ws: "aiohttp.ClientWebSocketResponse",
+) -> Optional[socket.socket]:
+    """Return the underlying TCP socket for an aiohttp WebSocket, if any."""
     try:
         writer = getattr(ws, "_writer", None)
         transport = writer.transport if writer is not None else None
         sock = transport.get_extra_info("socket") if transport is not None else None
-        if sock is None:
-            LOGGER.debug("Hub websocket socket tuning skipped (no socket)")
-            return
+        return sock if isinstance(sock, socket.socket) else None
+    except Exception:
+        return None
+
+
+def _tune_websocket_socket(
+    ws: "aiohttp.ClientWebSocketResponse",
+    *,
+    tcp_keepalive: bool = True,
+) -> None:
+    """Lift TCP buffer sizes and optionally enable keepalive on the WS socket.
+
+    Called right after ``ws_connect``. Failures are non-fatal.
+    """
+    rcv = HUB_CLIENT_WS_SOCKET_RCVBUF_BYTES
+    snd = HUB_CLIENT_WS_SOCKET_SNDBUF_BYTES
+    sock = _websocket_transport_socket(ws)
+    if sock is None:
+        LOGGER.debug("Hub websocket socket tuning skipped (no socket)")
+        return
+    try:
         if rcv > 0:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, rcv)
         if snd > 0:
@@ -285,7 +296,22 @@ def _tune_websocket_socket(ws: "aiohttp.ClientWebSocketResponse") -> None:
             applied_snd,
         )
     except Exception as exc:
-        LOGGER.warning("Hub websocket socket tuning failed: %r", exc)
+        LOGGER.warning("Hub websocket socket buffer tuning failed: %r", exc)
+
+    if not tcp_keepalive:
+        return
+    try:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        # Linux TCP keepalive knobs (idle before first probe / interval / count).
+        if hasattr(socket, "TCP_KEEPIDLE"):
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, 60)
+        if hasattr(socket, "TCP_KEEPINTVL"):
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPINTVL, 10)
+        if hasattr(socket, "TCP_KEEPCNT"):
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPCNT, 3)
+        LOGGER.debug("Hub websocket TCP keepalive enabled")
+    except Exception as exc:
+        LOGGER.warning("Hub websocket TCP keepalive tuning failed: %r", exc)
 
 ConnectionStateCallback = Callable[[str, Optional[Dict[str, Any]]], None]
 MessageCallback = Callable[[Dict[str, Any]], None]
@@ -327,6 +353,15 @@ class HubClientOptions:
     oidc_timeout_s: float = 300.0
     # Service providers: oidc client_credentials (no browser) against hub /oauth/token.
     use_client_credentials: bool = False
+    # Force resubscribe when no inbound WS frame arrives for this long (Hub
+    # keepalives ~20s). 0 disables. See idle watchdog in SlicerHubClient.
+    ws_idle_timeout_s: float = 90.0
+    # Client-originated WS PING interval. When idle watchdog is enabled this is
+    # done manually (autoping=False so Hub PINGs count as liveness). When idle
+    # is disabled, passed to aiohttp ws_connect(heartbeat=...). 0 disables.
+    ws_heartbeat_s: float = 20.0
+    # Enable SO_KEEPALIVE (+ Linux keepidle/intvl/cnt) on the WS TCP socket.
+    tcp_keepalive: bool = True
 
 
 def _utc_timestamp() -> str:
@@ -1314,9 +1349,12 @@ class SlicerHubClient(HubClient):
         self._auth_mode = ""
         self._ws: Optional[aiohttp.ClientWebSocketResponse] = None
         self._ws_task: Optional[asyncio.Task[None]] = None
+        self._ws_watchdog_task: Optional[asyncio.Task[None]] = None
         self._reconnect_task: Optional[asyncio.Task[None]] = None
         self._reconnect_fail_streak = 0
         self._closed = False
+        self._last_ws_recv_monotonic: float = 0.0
+        self._last_ws_ping_monotonic: float = 0.0
 
         self._on_message: Optional[MessageCallback] = None
         self._on_connection_state: Optional[ConnectionStateCallback] = None
@@ -1324,6 +1362,16 @@ class SlicerHubClient(HubClient):
         self._hub_channel_endpoint: str = ""
         self._async_loop: Optional[asyncio.AbstractEventLoop] = None
         self._payload_http_pool = _PayloadHttpConnectionPool()
+
+    def _note_ws_recv(self) -> None:
+        self._last_ws_recv_monotonic = time.monotonic()
+
+    def _request_ws_resubscribe(self, *, reason: str) -> None:
+        """Mark the channel for reconnect; safe to call from send/watchdog paths."""
+        if self._closed:
+            return
+        self._resubscribe_requested = True
+        LOGGER.warning("Hub websocket resubscribe requested reason=%s", reason)
 
     def _ensure_reconnect_task(self) -> None:
         """Start the reconnect loop once a running event loop is available."""
@@ -1336,6 +1384,28 @@ class SlicerHubClient(HubClient):
         except RuntimeError:
             return
         self._reconnect_task = asyncio.create_task(self._reconnect_loop())
+
+    def _ensure_ws_watchdog_task(self) -> None:
+        """Start idle / client-ping watchdog when reconnect + idle/heartbeat enabled."""
+        if self._closed or not self._options.auto_reconnect:
+            return
+        idle = float(self._options.ws_idle_timeout_s or 0.0)
+        heartbeat = float(self._options.ws_heartbeat_s or 0.0)
+        # When idle watchdog is off, aiohttp heartbeat= handles client probes.
+        if idle <= 0:
+            return
+        if self._ws_watchdog_task is not None and not self._ws_watchdog_task.done():
+            return
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        self._ws_watchdog_task = asyncio.create_task(self._ws_watchdog_loop())
+        LOGGER.debug(
+            "Hub websocket watchdog started idle=%.1fs heartbeat=%.1fs",
+            idle,
+            heartbeat,
+        )
 
     def _emit_connection_state(
         self, state: str, detail: Optional[Dict[str, Any]] = None
@@ -1768,21 +1838,36 @@ class SlicerHubClient(HubClient):
         )
         http = await self._get_http()
         self._hub_channel_endpoint = normalized
-        self._ws = await http.ws_connect(
-            normalized, max_msg_size=DICOM_WS_MAX_MSG_SIZE
+        idle = float(self._options.ws_idle_timeout_s or 0.0)
+        heartbeat = float(self._options.ws_heartbeat_s or 0.0)
+        # Idle watchdog must observe Hub protocol PINGs, so disable aiohttp
+        # autoping and handle PING/PONG in _websocket_reader. aiohttp's
+        # heartbeat= requires autoping=True, so use it only when idle is off.
+        use_aiohttp_heartbeat = idle <= 0 and heartbeat > 0
+        connect_kwargs: Dict[str, Any] = {
+            "max_msg_size": DICOM_WS_MAX_MSG_SIZE,
+            "autoping": use_aiohttp_heartbeat,
+        }
+        if use_aiohttp_heartbeat:
+            connect_kwargs["heartbeat"] = heartbeat
+        self._ws = await http.ws_connect(normalized, **connect_kwargs)
+        _tune_websocket_socket(
+            self._ws, tcp_keepalive=bool(self._options.tcp_keepalive)
         )
-        _tune_websocket_socket(self._ws)
         self._async_loop = asyncio.get_running_loop()
+        self._note_ws_recv()
+        self._last_ws_ping_monotonic = 0.0
         await self._safe_send_str(
             json.dumps({"hub.channel.endpoint": normalized}),
             reason="bind",
         )
         self._ws_task = asyncio.create_task(self._websocket_reader())
+        self._ensure_ws_watchdog_task()
         LOGGER.debug("Hub websocket reader started (non-blocking hub I/O)")
         self._reconnect_fail_streak = 0
         self._emit_connection_state("connected")
 
-    async def _stop_websocket(self) -> None:
+    async def _stop_websocket(self, *, cancel_watchdog: bool = True) -> None:
         LOGGER.debug(
             "Hub _stop_websocket called closed=%s subscribed=%s "
             "ws_open=%s caller=\n%s",
@@ -1791,6 +1876,16 @@ class SlicerHubClient(HubClient):
             bool(self._ws and not self._ws.closed),
             _short_caller_stack(),
         )
+        if cancel_watchdog and self._ws_watchdog_task:
+            task = self._ws_watchdog_task
+            self._ws_watchdog_task = None
+            # Avoid deadlock when the watchdog itself requests a stop.
+            if task is not asyncio.current_task():
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
         if self._ws_task:
             self._ws_task.cancel()
             try:
@@ -1829,6 +1924,7 @@ class SlicerHubClient(HubClient):
         exc = task.exception()
         if exc is not None:
             LOGGER.warning("Hub websocket outbound task failed: %s", exc)
+            self._request_ws_resubscribe(reason="ws_send_task_failed")
 
     async def _safe_send_str(self, payload: str, *, reason: str = "") -> None:
         label = reason or self._ws_outbound_label(payload)
@@ -1844,12 +1940,14 @@ class SlicerHubClient(HubClient):
                 label,
                 exc,
             )
+            self._request_ws_resubscribe(reason=f"ws_send_reset:{label}")
         except (ConnectionError, OSError) as exc:
             LOGGER.warning(
                 "Hub websocket outbound failed (%s): %s",
                 label,
                 exc,
             )
+            self._request_ws_resubscribe(reason=f"ws_send_error:{label}")
 
     def _schedule_ws_send_str(self, payload: str, *, reason: str = "") -> None:
         loop = self._async_loop
@@ -2197,6 +2295,7 @@ class SlicerHubClient(HubClient):
         assert self._ws is not None
         try:
             async for msg in self._ws:
+                self._note_ws_recv()
                 if msg.type == aiohttp.WSMsgType.TEXT:
                     await self._handle_websocket_text(msg.data)
                 elif msg.type == aiohttp.WSMsgType.BINARY:
@@ -2205,6 +2304,16 @@ class SlicerHubClient(HubClient):
                         "hub uses text JSON + payloadId",
                         len(msg.data or b""),
                     )
+                elif msg.type == aiohttp.WSMsgType.PING:
+                    # autoping=False when idle watchdog is on; reply ourselves.
+                    try:
+                        await self._ws.pong(msg.data)
+                    except Exception as exc:
+                        LOGGER.warning("Hub websocket pong failed: %s", exc)
+                        self._request_ws_resubscribe(reason="ws_pong_failed")
+                        break
+                elif msg.type == aiohttp.WSMsgType.PONG:
+                    continue
                 elif msg.type == aiohttp.WSMsgType.ERROR:
                     LOGGER.warning(
                         "Hub websocket protocol error close_code=%s exc=%r",
@@ -2226,6 +2335,66 @@ class SlicerHubClient(HubClient):
             if not self._closed:
                 self._resubscribe_requested = True
                 self._emit_connection_state("disconnected")
+
+    async def _ws_watchdog_loop(self) -> None:
+        """Detect silent Hub channel death and optionally probe with WS ping.
+
+        Hub already sends protocol PINGs (~20s). If none arrive for
+        ``ws_idle_timeout_s``, close the socket so ``_reconnect_loop``
+        resubscribes. Between idle checks, send a client PING every
+        ``ws_heartbeat_s`` when the channel has been quiet that long.
+        """
+        idle = float(self._options.ws_idle_timeout_s or 0.0)
+        heartbeat = float(self._options.ws_heartbeat_s or 0.0)
+        if idle <= 0:
+            return
+        poll = max(1.0, min(10.0, idle / 3.0))
+        try:
+            while not self._closed:
+                await asyncio.sleep(poll)
+                if self._closed:
+                    break
+                ws = self._ws
+                if ws is None or ws.closed:
+                    continue
+                if self._last_ws_recv_monotonic <= 0:
+                    continue
+                now = time.monotonic()
+                quiet = now - self._last_ws_recv_monotonic
+                if quiet > idle:
+                    LOGGER.warning(
+                        "Hub websocket idle timeout quiet=%.1fs limit=%.1fs",
+                        quiet,
+                        idle,
+                    )
+                    self._resubscribe_requested = True
+                    self._emit_connection_state(
+                        "disconnected",
+                        {"reason": "ws_idle_timeout", "quiet_s": quiet},
+                    )
+                    await self._stop_websocket(cancel_watchdog=False)
+                    self._ws_watchdog_task = None
+                    return
+                if heartbeat > 0 and quiet >= heartbeat:
+                    since_ping = now - self._last_ws_ping_monotonic
+                    if since_ping >= heartbeat:
+                        try:
+                            await ws.ping()
+                            self._last_ws_ping_monotonic = now
+                        except Exception as exc:
+                            LOGGER.warning(
+                                "Hub websocket client ping failed: %s", exc
+                            )
+                            self._resubscribe_requested = True
+                            self._emit_connection_state(
+                                "disconnected",
+                                {"reason": "ws_ping_failed"},
+                            )
+                            await self._stop_websocket(cancel_watchdog=False)
+                            self._ws_watchdog_task = None
+                            return
+        except asyncio.CancelledError:
+            raise
 
     async def _handle_websocket_text(self, event_data: str) -> None:
         try:
@@ -2300,23 +2469,34 @@ class SlicerHubClient(HubClient):
 
                 if status == 401:
                     LOGGER.warning("subscribe 401: refreshing token")
-                    try:
-                        # Force a new login (OIDC may open the browser again).
-                        self._oidc_session = False
-                        self._token = ""
-                        auth = await self.authenticate()
-                        if auth.get("tokens_ready") and self._token:
-                            pass
-                        elif auth.get("code"):
-                            await self.get_token(str(auth["code"]))
-                    except Exception as exc:
-                        LOGGER.error("token refresh after 401 failed: %s", exc)
+                    await self._refresh_access_token_after_401()
                 else:
                     LOGGER.error("subscribe rejected HTTP %s", status)
                 return status
         except Exception as exc:
             LOGGER.error("subscribe exception: %s", exc)
             return 0
+
+    async def _refresh_access_token_after_401(self) -> bool:
+        """Force re-auth after Hub HTTP 401. Returns True if a new token is set.
+
+        Service providers use ``use_client_credentials`` (no browser). Interactive
+        OIDC may open the browser again, matching subscribe's 401 path.
+        """
+        try:
+            self._oidc_session = False
+            self._token = ""
+            auth = await self.authenticate()
+            if auth.get("tokens_ready") and self._token:
+                return True
+            code = str(auth.get("code") or "").strip()
+            if code:
+                ok = await self.get_token(code)
+                return bool(ok and self._token.strip())
+            return bool(self._token.strip())
+        except Exception as exc:
+            LOGGER.error("token refresh after 401 failed: %s", exc)
+            return False
 
     async def unsubscribe(self) -> None:
         LOGGER.info(
@@ -2385,16 +2565,28 @@ class SlicerHubClient(HubClient):
         )
 
         http = await self._get_http()
+        headers = {
+            "Authorization": f"Bearer {self._token}",
+            "Content-Type": content_type,
+        }
         try:
             async with http.post(
                 self._hub.hub_endpoint,
                 data=body,
-                headers={
-                    "Authorization": f"Bearer {self._token}",
-                    "Content-Type": content_type,
-                },
+                headers=headers,
             ) as response:
-                return response.status
+                status = response.status
+            if status == 401:
+                LOGGER.warning("publish 401: refreshing token")
+                if await self._refresh_access_token_after_401():
+                    headers["Authorization"] = f"Bearer {self._token}"
+                    async with http.post(
+                        self._hub.hub_endpoint,
+                        data=body,
+                        headers=headers,
+                    ) as response:
+                        return response.status
+            return status
         except Exception as exc:
             LOGGER.debug("publish_binary_batch error: %s", exc)
             return None
@@ -2426,16 +2618,28 @@ class SlicerHubClient(HubClient):
             return await self.publish_binary_batch(msg, file_bytes_list)
 
         http = await self._get_http()
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self._token}",
+        }
         try:
             async with http.post(
                 self._hub.hub_endpoint,
                 json=msg,
-                headers={
-                    "Content-Type": "application/json",
-                    "Authorization": f"Bearer {self._token}",
-                },
+                headers=headers,
             ) as response:
-                return response.status
+                status = response.status
+            if status == 401:
+                LOGGER.warning("publish 401: refreshing token")
+                if await self._refresh_access_token_after_401():
+                    headers["Authorization"] = f"Bearer {self._token}"
+                    async with http.post(
+                        self._hub.hub_endpoint,
+                        json=msg,
+                        headers=headers,
+                    ) as response:
+                        return response.status
+            return status
         except Exception as exc:
             LOGGER.debug("publish error: %s", exc)
             return None
@@ -2581,6 +2785,13 @@ class SlicerHubClient(HubClient):
             _short_caller_stack(),
         )
         self._closed = True
+        if self._ws_watchdog_task:
+            self._ws_watchdog_task.cancel()
+            try:
+                await self._ws_watchdog_task
+            except asyncio.CancelledError:
+                pass
+            self._ws_watchdog_task = None
         if self._reconnect_task:
             self._reconnect_task.cancel()
             try:

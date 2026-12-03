@@ -17,9 +17,12 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import os
+import signal
+import socket
 import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -29,6 +32,16 @@ LOGGER = logging.getLogger("HubServiceProvider")
 
 _DICOM_SEND_EVENT = "dicom-send"
 _NIFTI_SEND_EVENT = "nifti-send"
+
+# Multi-instance / multi-server identity (see docs/multi-instance.md).
+_ENV_SUBSCRIBER_NAME = "WEBSUB_SUBSCRIBER_NAME"
+_ENV_INSTANCE_ID = "WEBSUB_INSTANCE_ID"
+_ENV_INSTANCE_PRIORITY = "WEBSUB_INSTANCE_PRIORITY"
+_ENV_INSTANCE_ROLE = "WEBSUB_INSTANCE_ROLE"
+_ENV_INSTANCE_LABEL = "WEBSUB_INSTANCE_LABEL"
+_ENV_INSTANCE_LOCATION = "WEBSUB_INSTANCE_LOCATION"
+_ENV_REQUIRE_INSTANCE_TARGET = "WEBSUB_REQUIRE_INSTANCE_TARGET"
+_DEFAULT_INSTANCE_PRIORITY = 100
 
 
 def format_connect_failure(exc: BaseException) -> str:
@@ -132,6 +145,15 @@ class ServiceProviderConfig:
     product_version: str = "1.0"
     auto_reconnect: bool = True
     use_local_hub: bool = False
+    # Multi-instance: stable hub subscriber name (empty → client generates random).
+    subscriber_name: str = ""
+    instance_id: str = ""
+    instance_priority: int = _DEFAULT_INSTANCE_PRIORITY
+    instance_role: str = ""
+    instance_label: str = ""
+    instance_location: str = ""
+    # When True, ignore dicom/nifti-send without target.subscriber.name matching self.
+    require_instance_target: bool = False
 
 
 def resolve_hub_preset(use_local_hub: bool = False) -> Dict[str, Any]:
@@ -140,6 +162,81 @@ def resolve_hub_preset(use_local_hub: bool = False) -> Dict[str, Any]:
     hub = dict(HUBS[name])
     hub["name"] = name
     return hub
+
+
+def _env_truthy(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _sanitize_subscriber_token(value: str) -> str:
+    text = "".join(
+        c if c.isalnum() else "-" for c in (value or "").strip()
+    ).strip("-")
+    while "--" in text:
+        text = text.replace("--", "-")
+    return text
+
+
+def resolve_subscriber_name(product_name: str) -> Tuple[str, str]:
+    """Return ``(subscriber_name, instance_id)`` from env (either may be empty).
+
+    Precedence: ``WEBSUB_SUBSCRIBER_NAME``, else ``{PRODUCT}-{WEBSUB_INSTANCE_ID}``,
+    else empty (``SlicerHubClient`` generates a random ``PRODUCT-XXXXXX``).
+    """
+    full = os.environ.get(_ENV_SUBSCRIBER_NAME, "").strip()
+    instance_id = _sanitize_subscriber_token(
+        os.environ.get(_ENV_INSTANCE_ID, "").strip()
+    )
+    if full:
+        return full, instance_id
+    if instance_id:
+        product = _sanitize_subscriber_token(product_name) or "HUB"
+        return f"{product}-{instance_id}", instance_id
+    return "", instance_id
+
+
+def resolve_instance_priority() -> int:
+    raw = os.environ.get(_ENV_INSTANCE_PRIORITY, "").strip()
+    if not raw:
+        return _DEFAULT_INSTANCE_PRIORITY
+    try:
+        value = int(raw)
+    except ValueError:
+        LOGGER.warning(
+            "invalid %s=%r; using default %s",
+            _ENV_INSTANCE_PRIORITY,
+            raw,
+            _DEFAULT_INSTANCE_PRIORITY,
+        )
+        return _DEFAULT_INSTANCE_PRIORITY
+    if value < 0:
+        LOGGER.warning(
+            "%s=%s is negative; clamping to 0", _ENV_INSTANCE_PRIORITY, value
+        )
+        return 0
+    return value
+
+
+def apply_instance_env(config: ServiceProviderConfig) -> ServiceProviderConfig:
+    """Fill multi-instance fields from environment (does not change product_name)."""
+    subscriber_name, instance_id = resolve_subscriber_name(config.product_name)
+    label = os.environ.get(_ENV_INSTANCE_LABEL, "").strip()
+    location = os.environ.get(_ENV_INSTANCE_LOCATION, "").strip()
+    role = os.environ.get(_ENV_INSTANCE_ROLE, "").strip()
+    if not label:
+        label = instance_id or socket.gethostname() or ""
+    return replace(
+        config,
+        subscriber_name=subscriber_name or config.subscriber_name,
+        instance_id=instance_id or config.instance_id,
+        instance_priority=resolve_instance_priority(),
+        instance_role=role or config.instance_role,
+        instance_label=label or config.instance_label,
+        instance_location=location or config.instance_location,
+        require_instance_target=(
+            config.require_instance_target or _env_truthy(_ENV_REQUIRE_INSTANCE_TARGET)
+        ),
+    )
 
 
 def parse_service_provider_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
@@ -345,6 +442,99 @@ def _download_send_files(
     return job_input, file_count, total_bytes
 
 
+def _status_items_as_list(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    raw = payload.get("items")
+    if not isinstance(raw, list):
+        return []
+    return [item for item in raw if isinstance(item, dict)]
+
+
+def _status_item_map(items: List[Dict[str, Any]]) -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    for item in items:
+        key = str(item.get("key") or "").strip()
+        if not key:
+            continue
+        out[key] = str(item.get("value") if item.get("value") is not None else "")
+    return out
+
+
+def instance_status_items(
+    ctx: ServiceProviderContext, *, availability: str = "online"
+) -> List[Dict[str, str]]:
+    """Identity / priority fields for status-response ``items``."""
+    config = ctx.config
+    subscriber = (ctx.client.subscriber_name or config.subscriber_name or "").strip()
+    items: List[Dict[str, str]] = [
+        {"key": "availability", "value": availability},
+        {"key": "subscriber_name", "value": subscriber},
+        {"key": "priority", "value": str(int(config.instance_priority))},
+    ]
+    if config.instance_label:
+        items.append({"key": "display_name", "value": config.instance_label})
+    if config.instance_location:
+        items.append({"key": "location", "value": config.instance_location})
+    if config.instance_role:
+        items.append({"key": "role", "value": config.instance_role})
+    if config.instance_id:
+        items.append({"key": "instance_id", "value": config.instance_id})
+    return items
+
+
+def enrich_status_with_instance(
+    ctx: ServiceProviderContext, payload: Dict[str, Any]
+) -> Dict[str, Any]:
+    """Merge multi-instance identity into a product status payload.
+
+    Product-provided keys win for ``availability`` / ``job`` / custom fields;
+    identity keys (``subscriber_name``, ``priority``, …) are always refreshed
+    from this worker's config.
+    """
+    out = dict(payload) if isinstance(payload, dict) else {}
+    if not out.get("source"):
+        out["source"] = "status"
+    if not out.get("product"):
+        out["product"] = ctx.config.product_name
+
+    existing = _status_items_as_list(out)
+    by_key = _status_item_map(existing)
+    availability = by_key.get("availability") or "online"
+    identity = {
+        item["key"]: item["value"]
+        for item in instance_status_items(ctx, availability=availability)
+    }
+    # Keep product extras; overlay authoritative identity fields.
+    merged_keys = {**by_key, **identity}
+    # Preserve relative order: identity first, then remaining product keys.
+    ordered: List[Dict[str, str]] = []
+    seen: set[str] = set()
+    for key in (
+        "availability",
+        "subscriber_name",
+        "display_name",
+        "location",
+        "priority",
+        "role",
+        "instance_id",
+    ):
+        if key in merged_keys:
+            ordered.append({"key": key, "value": merged_keys[key]})
+            seen.add(key)
+    for item in existing:
+        key = str(item.get("key") or "").strip()
+        if not key or key in seen:
+            continue
+        ordered.append(
+            {
+                "key": key,
+                "value": str(item.get("value") if item.get("value") is not None else ""),
+            }
+        )
+        seen.add(key)
+    out["items"] = ordered
+    return out
+
+
 def _default_status_response(config: ServiceProviderConfig) -> Dict[str, Any]:
     return {
         "source": "status",
@@ -367,6 +557,7 @@ def _build_client(config: ServiceProviderConfig) -> SlicerHubClient:
     )
     session = SessionConfig(
         topic=config.topic,
+        subscriber_name=(config.subscriber_name or "").strip(),
         product_name=config.product_name,
         product_version=config.product_version,
         actors=list(config.actors),
@@ -380,6 +571,19 @@ def _build_client(config: ServiceProviderConfig) -> SlicerHubClient:
         use_client_credentials=True,
     )
     return SlicerHubClient(hub, session, options)
+
+
+def _message_targets_this_subscriber(
+    message: Dict[str, Any], subscriber_name: str
+) -> bool:
+    """True when message has no subscriber target, or targets ``subscriber_name``."""
+    target = str(message.get("target.subscriber.name") or "").strip()
+    if not target or target == "*":
+        return True
+    own = (subscriber_name or "").strip()
+    if not own:
+        return True
+    return target.casefold() == own.casefold()
 
 
 async def _connect(client: SlicerHubClient, config: ServiceProviderConfig) -> None:
@@ -413,6 +617,34 @@ def _invoke_handler(
     if handler is None:
         return
     handler(ctx, message, input_dir, file_count, total_bytes)
+
+
+async def _resubscribe_after_job(
+    ctx: ServiceProviderContext, subscriber_name: str
+) -> None:
+    """Resubscribe with the same name after a job; retry until HTTP 202."""
+    if subscriber_name and ctx.client.subscriber_name != subscriber_name:
+        ctx.client.set_subscriber_name(subscriber_name)
+    backoff_s = 1.0
+    while True:
+        status = await ctx.client.subscribe()
+        if status == 202:
+            LOGGER.info(
+                "%s: resubscribed after job (subscriber=%s)",
+                ctx.config.product_name,
+                ctx.client.subscriber_name,
+            )
+            return
+        LOGGER.warning(
+            "%s: resubscribe after job failed status=%s subscriber=%s; "
+            "retrying in %.1fs",
+            ctx.config.product_name,
+            status,
+            ctx.client.subscriber_name,
+            backoff_s,
+        )
+        await asyncio.sleep(backoff_s)
+        backoff_s = min(backoff_s * 2.0, 30.0)
 
 
 async def _handle_send_event(
@@ -511,7 +743,21 @@ async def _handle_send_event(
                 success=success,
             )
 
-    await asyncio.to_thread(_work)
+    # Pause hub delivery for this subscriber while the job runs so new
+    # send events do not queue up mid-processing; then resume with the
+    # same subscriber.name.
+    subscriber = ctx.client.subscriber_name
+    LOGGER.info(
+        "%s: unsubscribing for job (subscriber=%s id=%s)",
+        ctx.config.product_name,
+        subscriber,
+        message.get("id", ""),
+    )
+    await ctx.client.unsubscribe()
+    try:
+        await asyncio.to_thread(_work)
+    finally:
+        await _resubscribe_after_job(ctx, subscriber)
 
 
 async def _handle_status_request(
@@ -536,6 +782,7 @@ async def _handle_status_request(
         payload = handlers.build_status_response(ctx)
     else:
         payload = _default_status_response(ctx.config)
+    payload = enrich_status_with_instance(ctx, payload)
 
     event = message.get("event") or {}
     ctx.client.send_hub_request_response(
@@ -545,14 +792,18 @@ async def _handle_status_request(
         event.get("hub.topic"),
     )
     LOGGER.info(
-        "%s: received status-request id=%s -> sent status-response",
+        "%s: received status-request id=%s -> sent status-response "
+        "subscriber=%s priority=%s",
         ctx.config.product_name,
         correlation_id.strip(),
+        ctx.client.subscriber_name,
+        ctx.config.instance_priority,
     )
 
 
 async def run(config: ServiceProviderConfig, handlers: ServiceProviderHandlers) -> int:
     """Run until cancelled. Returns ``0`` on clean stop, ``1`` if hub connect failed."""
+    config = apply_instance_env(config)
     client = _build_client(config)
     hub_def = resolve_hub_preset(config.use_local_hub)
 
@@ -562,6 +813,17 @@ async def run(config: ServiceProviderConfig, handlers: ServiceProviderHandlers) 
     client.on_connection_state_change(on_state)
 
     loop = asyncio.get_running_loop()
+    main_task = asyncio.current_task()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            loop.add_signal_handler(
+                sig,
+                lambda t=main_task: t.cancel() if t is not None and not t.done() else None,
+            )
+        except (NotImplementedError, RuntimeError):
+            # Windows / restricted event loops: rely on KeyboardInterrupt.
+            pass
+
     hub_connection = _StandaloneHubConnection(client, loop)
     register_connection(config.product_name, hub_connection)
     ctx = ServiceProviderContext(client, config, loop, hub_connection)
@@ -571,6 +833,16 @@ async def run(config: ServiceProviderConfig, handlers: ServiceProviderHandlers) 
     try:
         await _connect(client, config)
         connected = True
+        LOGGER.info(
+            "%s: instance id=%s label=%s role=%s priority=%s "
+            "require_instance_target=%s",
+            config.product_name,
+            config.instance_id or "-",
+            config.instance_label or "-",
+            config.instance_role or "-",
+            config.instance_priority,
+            config.require_instance_target,
+        )
         while True:
             message = await client.message_queue.get()
             if is_own_message(message, client.subscriber_name):
@@ -590,6 +862,31 @@ async def run(config: ServiceProviderConfig, handlers: ServiceProviderHandlers) 
                         sender_actor,
                         message.get("id", ""),
                         message.get("subscriber.name", ""),
+                    )
+                    continue
+                target = str(message.get("target.subscriber.name") or "").strip()
+                if not _message_targets_this_subscriber(
+                    message, client.subscriber_name
+                ):
+                    LOGGER.info(
+                        "%s: ignoring %s id=%s target.subscriber.name=%s "
+                        "(not this instance %s)",
+                        config.product_name,
+                        hub_event,
+                        message.get("id", ""),
+                        target,
+                        client.subscriber_name,
+                    )
+                    continue
+                if config.require_instance_target and (
+                    not target or target == "*"
+                ):
+                    LOGGER.warning(
+                        "%s: ignoring %s id=%s (WEBSUB_REQUIRE_INSTANCE_TARGET "
+                        "requires target.subscriber.name)",
+                        config.product_name,
+                        hub_event,
+                        message.get("id", ""),
                     )
                     continue
                 await _handle_send_event(ctx, handlers, message, hub_event)
@@ -634,6 +931,9 @@ async def run(config: ServiceProviderConfig, handlers: ServiceProviderHandlers) 
     finally:
         unregister_connection(config.product_name)
         if connected:
+            LOGGER.info(
+                "%s: shutting down (unsubscribe)", config.product_name
+            )
             await client.close()
         else:
             # Avoid noisy Hub close/unsubscribe stacks when auth never succeeded.
@@ -660,21 +960,32 @@ def run_sync(
         product_version=config.product_version,
         auto_reconnect=config.auto_reconnect,
         use_local_hub=args.local,
+        subscriber_name=config.subscriber_name,
+        instance_id=config.instance_id,
+        instance_priority=config.instance_priority,
+        instance_role=config.instance_role,
+        instance_label=config.instance_label,
+        instance_location=config.instance_location,
+        require_instance_target=config.require_instance_target,
     )
+    config = apply_instance_env(config)
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(message)s",
     )
     hub_def = resolve_hub_preset(config.use_local_hub)
     LOGGER.info(
-        "%s: starting (hub=%s, endpoint=%s)",
+        "%s: starting (hub=%s, endpoint=%s, subscriber=%s, priority=%s)",
         config.product_name,
         hub_def["name"],
         hub_def["hub_endpoint"],
+        config.subscriber_name or "(random)",
+        config.instance_priority,
     )
     try:
         exit_code = asyncio.run(run(config, handlers))
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        # SIGTERM/SIGINT cancel run(); finally already unsubscribed.
         LOGGER.info("%s: stopped", config.product_name)
         return
     if exit_code:

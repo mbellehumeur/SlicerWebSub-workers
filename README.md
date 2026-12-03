@@ -25,6 +25,8 @@ Workers in this repository connect inference containers to the hub. A worker rec
 
 Workers subscribe to user topics for status-request and dicom/nifti events. In the example below, Dental Segmentator sends binary results back to the user through the hub.
 
+The same product can run on multiple servers (main + backup). Workers advertise a stable subscriber name and priority; Evidence Creator discovers instances via status-request and pins jobs with `target.subscriber.name`. See **[docs/multi-instance.md](docs/multi-instance.md)**.
+
 <p align="center">
   <a href="https://youtu.be/vNtK8ldMcw0">
     <img src="https://img.youtube.com/vi/vNtK8ldMcw0/hqdefault.jpg" alt="Dental Segmentator demo" width="80%">

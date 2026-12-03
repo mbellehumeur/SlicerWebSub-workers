@@ -141,6 +141,22 @@
     return badges.join("");
   }
 
+  function selectionTouches(el) {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || sel.rangeCount < 1) return false;
+    try {
+      const range = sel.getRangeAt(0);
+      return el.contains(range.commonAncestorContainer);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isNearBottom(el, thresholdPx) {
+    const gap = el.scrollHeight - el.scrollTop - el.clientHeight;
+    return gap <= (thresholdPx == null ? 48 : thresholdPx);
+  }
+
   function ensureStream(productId, logEl) {
     if (streams.has(productId)) return;
     const es = new EventSource(`/api/products/${encodeURIComponent(productId)}/logs/stream`);
@@ -148,8 +164,11 @@
       try {
         const payload = JSON.parse(ev.data);
         if (payload.text) {
+          const stick = !selectionTouches(logEl) && isNearBottom(logEl);
           logEl.textContent += payload.text;
-          logEl.scrollTop = logEl.scrollHeight;
+          if (stick) {
+            logEl.scrollTop = logEl.scrollHeight;
+          }
         }
       } catch (_) {
         /* ignore */
@@ -186,15 +205,18 @@
     if (st.error) subParts.push(st.error);
     const meta = metaBadges(product);
 
+    row.dataset.startable = product.startable ? "1" : "0";
+    row.dataset.summary = product.summary || "";
+
     row.innerHTML = `
       <div class="row-main">
         <div class="row-meta">
           <h2>${escapeHtml(product.title || product.id)}</h2>
-          <p class="sub">${escapeHtml(subParts.join(" · ") || product.summary || "")}</p>
-          ${meta ? `<div class="badges">${meta}</div>` : ""}
+          <p class="sub" data-role="sub">${escapeHtml(subParts.join(" · ") || product.summary || "")}</p>
+          <div class="badges" data-role="meta-badges"${meta ? "" : " hidden"}>${meta}</div>
         </div>
         <div class="row-actions">
-          ${statusBadge(product)}
+          <span data-role="status">${statusBadge(product)}</span>
           <select class="hub-select" data-role="hub" aria-label="Hub for ${escapeHtml(product.id)}" ${product.startable && !st.running ? "" : "disabled"}>
             <option value="local" ${hub === "local" ? "selected" : ""}>Local</option>
             <option value="cloud" ${hub === "cloud" ? "selected" : ""}>Cloud</option>
@@ -303,6 +325,48 @@
     });
 
     return row;
+  }
+
+  function patchProductRow(row, product) {
+    const st = product.status || {};
+    const startable = !!product.startable;
+    row.dataset.startable = startable ? "1" : "0";
+    if (product.summary) {
+      row.dataset.summary = product.summary;
+    }
+
+    const subParts = [];
+    if (product.entry_script) subParts.push(product.entry_script);
+    if (st.error) subParts.push(st.error);
+    const subEl = row.querySelector('[data-role="sub"]');
+    if (subEl) {
+      subEl.textContent = subParts.join(" · ") || row.dataset.summary || "";
+    }
+
+    const meta = metaBadges(product);
+    const metaEl = row.querySelector('[data-role="meta-badges"]');
+    if (metaEl) {
+      metaEl.innerHTML = meta;
+      metaEl.hidden = !meta;
+    }
+
+    const statusEl = row.querySelector('[data-role="status"]');
+    if (statusEl) {
+      statusEl.innerHTML = statusBadge(product);
+    }
+
+    const hubSelect = row.querySelector('[data-role="hub"]');
+    if (hubSelect) {
+      hubSelect.disabled = !(startable && !st.running);
+    }
+    const startBtn = row.querySelector('[data-role="start"]');
+    if (startBtn) {
+      startBtn.disabled = !(startable && !st.running);
+    }
+    const stopBtn = row.querySelector('[data-role="stop"]');
+    if (stopBtn) {
+      stopBtn.disabled = !st.running;
+    }
   }
 
   function orchidContainerBadge(container) {
@@ -442,6 +506,36 @@
           }
         }
       }
+    } catch (err) {
+      showError(err.message || String(err));
+    }
+    await refreshOrchid();
+  }
+
+  async function pollStatus() {
+    try {
+      const data = await api("/api/products");
+      const list = data.products || [];
+      const rows = [...productsEl.querySelectorAll(".row")];
+      const renderedIds = rows.map((r) => r.dataset.id).filter(Boolean);
+      const apiIds = list.map((p) => p.id);
+
+      if (
+        renderedIds.length !== apiIds.length ||
+        renderedIds.some((id, i) => id !== apiIds[i])
+      ) {
+        await refresh();
+        return;
+      }
+
+      const byId = new Map(list.map((p) => [p.id, p]));
+      for (const row of rows) {
+        const product = byId.get(row.dataset.id);
+        if (product) {
+          patchProductRow(row, product);
+        }
+      }
+      pollStats();
     } catch (err) {
       showError(err.message || String(err));
     }
@@ -755,5 +849,5 @@
   startStatsPolling();
   refreshBtn.addEventListener("click", () => refresh());
   refresh();
-  setInterval(() => refresh(), 8000);
+  setInterval(() => pollStatus(), 8000);
 })();

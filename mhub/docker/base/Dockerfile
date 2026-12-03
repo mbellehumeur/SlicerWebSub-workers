@@ -4,7 +4,8 @@
 #   docker build -t websub/mhub-base:cu128 \
 #     -f mhub/docker/base/Dockerfile mhub/docker/base
 
-FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
+# Ubuntu 24.04: plastimatch is in noble/universe (removed from jammy).
+FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04
 
 LABEL org.opencontainers.image.title="websub/mhub-base" \
       org.opencontainers.image.description="Local MHub base with torch cu128 — not for publication" \
@@ -15,7 +16,8 @@ ENV TZ=Europe/Amsterdam \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PYTHONPATH=/app \
-    PATH=/root/.local/bin:/root/.cargo/bin:$PATH
+    VIRTUAL_ENV=/app/.venv \
+    PATH=/app/.venv/bin:/root/.local/bin:/root/.cargo/bin:$PATH
 
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone \
     && mkdir -p /app/data /app/data/input_data /app/data/output_data \
@@ -29,11 +31,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         jq \
         gcc \
         g++ \
+        clang \
         unzip \
         sudo \
         git \
         tree \
         ca-certificates \
+        software-properties-common \
+    && add-apt-repository -y universe \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
         libopenslide-dev \
         libvips-dev \
         plastimatch \
@@ -43,19 +50,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-# uv + Python 3.11 venv (matches upstream mhubai/base)
+# uv + Python 3.11 venv (matches upstream mhubai/base).
+# Keep the venv on PATH via VIRTUAL_ENV — do not symlink into /usr/bin
+# (that breaks pyvenv.cfg discovery so torch/mhubio vanish from sys.path).
 ADD https://astral.sh/uv/0.4.4/install.sh /uv-installer.sh
 RUN sh /uv-installer.sh && rm /uv-installer.sh \
     && uv venv -p 3.11 \
-    && uv pip install --no-cache pip \
-    && ln -sf "$(uv run which pip)" /usr/bin/pip3 \
-    && ln -sf "$(uv run which python)" /usr/bin/python3 \
-    && ln -sf /usr/bin/python3 /usr/bin/python
+    && uv pip install --no-cache pip
 
-# Blackwell-capable PyTorch first, then mhubio
+# Blackwell-capable PyTorch first, then mhubio (medcmp optional)
 RUN uv pip install --index-url https://download.pytorch.org/whl/cu128 torch \
     && uv pip install "git+https://github.com/MHubAI/mhubio.git" \
-    && uv tool install "git+https://github.com/LennyN95/medcmp.git" || true
+    && (uv tool install "git+https://github.com/LennyN95/medcmp.git" || true)
 
 # Sparse-checkout upstream base utilities (bin, buildutils, configs)
 RUN git init \

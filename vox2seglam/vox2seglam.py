@@ -256,6 +256,40 @@ def _publish_result_dicom_sync(
     )
 
 
+def _files_for_publish_as(
+    files: Sequence[Path], publish_as: str
+) -> List[Path]:
+    """Drop artifacts that do not match the Hub event being published.
+
+    Older result-cache entries for dicom_out stored intermediate
+    ``volume_seg.nii.gz`` alongside SEG/SR; republishing that NIfTI as
+    ``dicom-send`` makes clients report a missing DICOM header.
+    """
+    selected: List[Path] = []
+    skipped: List[str] = []
+    for path in files:
+        name = path.name.lower()
+        if publish_as == "dicom-send":
+            if name.endswith(".dcm") or name.endswith(".dicom"):
+                selected.append(Path(path))
+            else:
+                skipped.append(path.name)
+        elif publish_as == "nifti-send":
+            if name.endswith(".nii") or name.endswith(".nii.gz"):
+                selected.append(Path(path))
+            else:
+                skipped.append(path.name)
+        else:
+            selected.append(Path(path))
+    if skipped:
+        LOGGER.warning(
+            "VOX2SEGLAM: skipping non-%s cache/publish artifacts: %s",
+            publish_as,
+            ", ".join(skipped),
+        )
+    return selected
+
+
 def _publish_outputs_sync(
     ctx: ServiceProviderContext,
     topic: str,
@@ -264,7 +298,13 @@ def _publish_outputs_sync(
     *,
     target_subscriber_name: Optional[str] = None,
 ) -> None:
-    for path in files:
+    to_send = _files_for_publish_as(files, publish_as)
+    if not to_send:
+        raise RuntimeError(
+            f"no files left to publish as {publish_as!r} "
+            f"(input={[p.name for p in files]})"
+        )
+    for path in to_send:
         if publish_as == "dicom-send":
             _publish_result_dicom_sync(
                 ctx,

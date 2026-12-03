@@ -27,6 +27,20 @@ cd WebSubInterface
 python Testing/Python/run_live_smokes.py
 ```
 
+## WebSocket liveness
+
+The Hub already keepalives (protocol WS PING ~every 20s). This client detects
+when those frames **stop arriving** on a blackholed TCP socket and forces
+resubscribe when `auto_reconnect=True`:
+
+| `HubClientOptions` | Default | Role |
+|--------------------|---------|------|
+| `ws_idle_timeout_s` | `90` | Resubscribe if no inbound WS frame for this long (`0` disables) |
+| `ws_heartbeat_s` | `20` | Client probe: manual WS PING while idle watchdog is on; aiohttp `heartbeat=` when idle is off |
+| `tcp_keepalive` | `True` | OS TCP keepalive on the WS socket |
+
+Workers inherit these defaults via `HubClientOptions(auto_reconnect=True, ...)`.
+
 ## dataType tokens
 
 Wire `hub.event` names are always lowercase (`status-request`). Prefer lowercase

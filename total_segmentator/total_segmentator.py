@@ -323,6 +323,7 @@ def build_status_response(provider: Any) -> Dict[str, Any]:
         "items": items,
     }
 TS_TASK = "total"
+TS_TASK_MR = "total_mr"
 # Job context may override; defaults stay conservative.
 # Results are always DICOM SEG published as ``dicom-send`` (SegmentSequence
 # carries labels / SNOMED / colors for IRA overlay).
@@ -347,6 +348,70 @@ def _context_task_fast(event: Dict[str, Any]) -> Tuple[str, bool]:
     else:
         fast = TS_FAST
     return task, fast
+
+
+def _context_modality(event: Dict[str, Any]) -> str:
+    """Optional ``modality`` / ``Modality`` from Hub event context."""
+    ctx = event.get("context") or {}
+    if not isinstance(ctx, dict):
+        return ""
+    raw = ctx.get("modality")
+    if raw is None or raw == "":
+        raw = ctx.get("Modality")
+    return str(raw or "").strip().upper()
+
+
+def _dicom_modality_from_dir(input_path: Path) -> str:
+    """Read DICOM ``Modality`` (0008,0060) from a file or first readable file in a dir."""
+    try:
+        import pydicom
+    except ImportError:
+        return ""
+
+    path = Path(input_path)
+    candidates: List[Path] = []
+    if path.is_file():
+        candidates = [path]
+    elif path.is_dir():
+        candidates = sorted(p for p in path.iterdir() if p.is_file())
+
+    for candidate in candidates[:32]:
+        name = candidate.name.lower()
+        if name.endswith(".nii") or name.endswith(".nii.gz"):
+            continue
+        try:
+            ds = pydicom.dcmread(
+                str(candidate), stop_before_pixels=True, force=True
+            )
+        except Exception:
+            continue
+        modality = str(getattr(ds, "Modality", "") or "").strip().upper()
+        if modality:
+            return modality
+    return ""
+
+
+def _resolve_task_for_modality(
+    task: str,
+    *,
+    event: Optional[Dict[str, Any]] = None,
+    input_path: Optional[Path] = None,
+) -> Tuple[str, str]:
+    """Align whole-body ``total`` / ``total_mr`` with CT vs MR.
+
+    Other explicit tasks (e.g. ``body_mr``, ``vertebrae_mr``) are left alone.
+    Returns ``(task, modality)`` where modality may be empty if unknown.
+    """
+    resolved = (task or TS_TASK).strip() or TS_TASK
+    modality = _context_modality(event or {})
+    if not modality and input_path is not None:
+        modality = _dicom_modality_from_dir(Path(input_path))
+
+    if modality == "MR" and resolved == TS_TASK:
+        return TS_TASK_MR, modality
+    if modality == "CT" and resolved == TS_TASK_MR:
+        return TS_TASK, modality
+    return resolved, modality
 
 
 def _safe_topic_dir_name(topic: str) -> str:
@@ -513,6 +578,7 @@ def _on_inbound_send(
             job_output,
             job_dir,
             hub_event,
+            target_subscriber,
             event,
         )
     finally:
@@ -528,6 +594,7 @@ def _run_segmentation_job_body(
     job_output: Path,
     job_dir: Path,
     hub_event: str,
+    target_subscriber: str = "",
     event: Optional[Dict[str, Any]] = None,
 ) -> None:
     output_file: Optional[Path] = None
@@ -543,18 +610,25 @@ def _run_segmentation_job_body(
             return
 
         task, fast = _context_task_fast(event or {})
+        task, modality = _resolve_task_for_modality(
+            task, event=event or {}, input_path=job_input
+        )
+        modality_note = f", modality={modality}" if modality else ""
         _status_log(
-            "Segmentation started (task=%s%s)",
+            "Segmentation started (task=%s%s%s)",
             task,
             ", fast" if fast else "",
+            modality_note,
         )
         _debug_log(
-            "starting segmentation topic=%s input=%s files=%d task=%s fast=%s",
+            "starting segmentation topic=%s input=%s files=%d task=%s "
+            "fast=%s modality=%s",
             topic,
             job_input,
             staged_count,
             task,
             fast,
+            modality or "(unknown)",
         )
         cli_input = _cli_input_path(job_input, hub_event)
 
@@ -582,7 +656,7 @@ def _run_segmentation_job_body(
             product_name,
             topic,
             str(output_file),
-            target_subscriber_name=target_subscriber or None,
+            target_subscriber_name=(target_subscriber or "").strip() or None,
         )
         if published:
             _debug_log(
@@ -1060,6 +1134,7 @@ def _handle_standalone_send(
             job_output,
             job_dir,
             hub_event,
+            target_subscriber,
             message.get("event") if isinstance(message.get("event"), dict) else {},
         )
     finally:
