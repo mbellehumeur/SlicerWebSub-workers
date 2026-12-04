@@ -1,6 +1,7 @@
 # FleXray Docker image (`websub/flexray:cu128`)
 
-PyTorch cu128 + `flexray[dicom]` + `highdicom`. Model weights are **not** baked in.
+PyTorch cu128 + `flexray[dicom]` + `highdicom` + `pylibjpeg` (JPEG Lossless
+DICOM decode). Model weights are **not** baked in.
 
 ## Build
 

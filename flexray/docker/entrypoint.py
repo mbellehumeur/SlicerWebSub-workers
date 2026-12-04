@@ -177,7 +177,12 @@ def _write_dicom_seg(
     output_path: Path,
     algorithm_name: str = "FleXray",
 ) -> Tuple[Path, List[str]]:
-    """Write BINARY DICOM SEG from CxHxW uint8 masks (full resolution)."""
+    """Write FRACTIONAL DICOM SEG from CxHxW uint8 masks (full resolution).
+
+    BINARY (BitsAllocated=1) is avoided: when packed length is an odd byte
+    count, DICOM OB even-length padding adds +1 byte and dcmjs rejects the
+    PixelData size. FRACTIONAL uses 8-bit pixels and stays dcmjs-friendly.
+    """
     import highdicom as hd
     import pydicom
     from pydicom.sr.codedict import codes
@@ -223,13 +228,14 @@ def _write_dicom_seg(
 
     rows = int(source.Rows)
     cols = int(source.Columns)
-    mask = np.zeros((1, rows, cols, len(kept_masks)), dtype=bool)
+    # FRACTIONAL expects float probabilities in [0, 1] (or uint); use 0/1.
+    mask = np.zeros((1, rows, cols, len(kept_masks)), dtype=np.float32)
     for i, channel in enumerate(kept_masks):
         if channel.shape != (rows, cols):
             raise RuntimeError(
                 f"mask shape {channel.shape} != DICOM {(rows, cols)}"
             )
-        mask[0, ..., i] = channel
+        mask[0, ..., i] = channel.astype(np.float32)
 
     algorithm_identification = hd.AlgorithmIdentificationSequence(
         name=algorithm_name,
@@ -253,7 +259,9 @@ def _write_dicom_seg(
     seg_dataset = hd.seg.Segmentation(
         source_images=[source],
         pixel_array=mask,
-        segmentation_type=hd.seg.SegmentationTypeValues.BINARY,
+        segmentation_type=hd.seg.SegmentationTypeValues.FRACTIONAL,
+        fractional_type=hd.seg.SegmentationFractionalTypeValues.PROBABILITY,
+        max_fractional_value=255,
         segment_descriptions=descriptions,
         series_instance_uid=hd.UID(),
         series_number=100,

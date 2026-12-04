@@ -21,6 +21,7 @@ ENTRYPOINTS: Dict[str, Optional[str]] = {
     "tangerine": "tangerine/tangerine_docker.py",
     "orchid": "orchid/orchid_websub.py",
     "flexray": "flexray/flexray_docker.py",
+    "impactseg": "impactseg/impactseg_docker.py",
 }
 
 # Alternate scripts that still count as "this product" when scanning ps.
@@ -32,6 +33,7 @@ ALTERNATE_SCRIPTS: Dict[str, List[str]] = {
     "txrv": ["torchxrayvision/torchxrayvision.py"],
     "tangerine": ["tangerine/tangerine.py"],
     "flexray": ["flexray/flexray.py"],
+    "impactseg": ["impactseg/impactseg.py"],
 }
 
 

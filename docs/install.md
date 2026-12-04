@@ -181,6 +181,21 @@ huggingface-cli download VictorButoi/flexray \
 See [`flexray/docker/README.md`](../flexray/docker/README.md) and
 [`flexray/README.md`](../flexray/README.md).
 
+### IMPACTSeg (optional)
+
+```bash
+docker build -t websub/impactseg:cu128 \
+  -f impactseg/docker/Dockerfile impactseg/docker
+mkdir -p /var/lib/websub-workers/models/impactseg
+HF_HOME=/var/lib/websub-workers/models/impactseg \
+  huggingface-cli download HCedric/IMPACTSeg \
+  --revision 21c630b7987c70fac1bd5dd4613f5b3bab56a3d8
+```
+
+Default `ensemble=1` only needs one fold of the chosen fine app; `ensemble=5`
+needs all five folds. See [`impactseg/docker/README.md`](../impactseg/docker/README.md)
+and [`impactseg/README.md`](../impactseg/README.md).
+
 ## 4. Smoke checks (no large mHub / EUCAIM builds)
 
 ```bash

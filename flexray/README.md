@@ -53,7 +53,7 @@ Hub events: `dicom-send`, `nifti-send` (rejected), `status-request`.
 ## Job flow
 
 1. Inbound `dicom-send` → download → pick one CR/DX (or PNG/JPEG) radiograph.
-2. GPU container runs FleXray (`flexray[dicom]`), un-resizes masks to source Rows×Columns, writes BINARY DICOM SEG.
+2. GPU container runs FleXray (`flexray[dicom]`), un-resizes masks to source Rows×Columns, writes **FRACTIONAL** DICOM SEG (8-bit; avoids dcmjs BINARY odd-byte pad issues).
 3. Publish SEG via `dicom-send` to the requester, a compact `RESULT: {…}` status line, then **`Segmentation complete`**.
 4. Cache under `/var/lib/websub-workers/results/FLEXRAY/…`.
 

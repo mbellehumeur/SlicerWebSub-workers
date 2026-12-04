@@ -222,7 +222,7 @@
             <option value="cloud" ${hub === "cloud" ? "selected" : ""}>Cloud</option>
           </select>
           <button type="button" class="btn primary" data-role="start" ${product.startable && !st.running ? "" : "disabled"}>Start</button>
-          <button type="button" class="btn" data-role="stop" ${st.running ? "" : "disabled"}>Stop</button>
+          <button type="button" class="btn danger" data-role="stop" ${st.running ? "" : "disabled"}>Stop</button>
           <button type="button" class="btn ghost small" data-role="toggle-log">Logs</button>
         </div>
       </div>

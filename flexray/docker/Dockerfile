@@ -31,6 +31,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN pip install --upgrade pip \
     && pip install --index-url https://download.pytorch.org/whl/cu128 torch torchvision \
     && pip install "flexray[dicom]==1.0.3" highdicom pydicom pillow numpy \
+        "pylibjpeg>=2.0" "pylibjpeg-libjpeg>=2.1" \
     && pip install --index-url https://download.pytorch.org/whl/cu128 --force-reinstall torchvision
 
 WORKDIR /app
