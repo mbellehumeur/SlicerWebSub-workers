@@ -11,6 +11,7 @@ Commands for you to run on the worker machine. Keep **code** in the git tree; ke
 | Model weights / caches | `/var/lib/websub-workers/models/` |
 | Per-run input/output scratch | `/var/lib/websub-workers/jobs/` |
 | Durable inference results | `/var/lib/websub-workers/results/` |
+| Results mirror (USB, optional) | `/run/media/mbellehumeur/Backup Plus/websub-results/` |
 | Docker images/layers | `/var/lib/docker` (default; move later only if `/` is too small) |
 
 **Rule:** repo = code; `/var/lib/websub-workers` = heavy data; Docker graph ≠ git tree.
@@ -37,6 +38,21 @@ Key = **product + SeriesInstanceUID (or content hash) + model + options_hash**:
 ```
 
 On a complete hit (`meta.json` `status=complete` and listed files present), workers republish cached outputs and skip inference.
+
+### Results mirror (USB)
+
+When the drive is mounted, new stores are also copied under the mirror root (same relative tree). Lookup uses local first, then the mirror; a USB hit is hydrated into `/var/lib/websub-workers/results/` so publish paths stay local.
+
+```bash
+# default (create once; first store also mkdir's)
+mkdir -p "/run/media/mbellehumeur/Backup Plus/websub-results"
+
+# override or disable (empty = off)
+export WEBSUB_RESULTS_MIRROR="/run/media/mbellehumeur/Backup Plus/websub-results"
+# export WEBSUB_RESULTS_MIRROR=
+```
+
+Mirror failures (unplugged, NTFS errors, disk full) are logged and do not fail the job. Existing local caches are not bulk-copied; optional one-shot `rsync` is a manual ops step.
 
 ## 1. Runtime directories
 

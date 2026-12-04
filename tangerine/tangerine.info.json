@@ -1,0 +1,16 @@
+{
+  "id": "tangerine",
+  "product": "TANGERINE",
+  "title": "TANGERINE",
+  "location": "UCL / Commun Med 2026",
+  "summary": "Chest CT foundation-model embeddings (3D MAE / ViT-Large). Resamples volume to 256³ and returns an encoder vector for research transfer-learning workflows. Not a diagnostic classifier.",
+  "githubUrl": "https://github.com/niccolo246/3D-MAE-MedImaging",
+  "websiteUrl": "https://doi.org/10.1038/s43856-025-01328-1",
+  "cite": "McConnell et al., A computationally frugal, open-source chest CT foundation model for thoracic disease detection in lung cancer screening programmes, Commun Med 6, 83 (2026)",
+  "citeUrl": "https://doi.org/10.1038/s43856-025-01328-1",
+  "license": "CC-BY-NC-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+  "licenseRestriction": "Non-commercial research use only. Not for clinical decision making.",
+  "hubEvent": "dicom-send",
+  "enabled": true
+}

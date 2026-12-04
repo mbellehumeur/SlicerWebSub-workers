@@ -6,6 +6,14 @@ Layout::
         meta.json
         output/...
 
+Optional USB / external mirror (same relative layout)::
+
+    {WEBSUB_RESULTS_MIRROR}/{product}/series|{content}/...
+
+Default mirror: ``/run/media/mbellehumeur/Backup Plus/websub-results``.
+Lookup tries local first, then the mirror (hydrating into local on hit).
+Store writes local then best-effort copies to the mirror.
+
 Cache key: product + SeriesInstanceUID (or content sha256) + model + options_hash.
 """
 
@@ -25,6 +33,9 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 LOGGER = logging.getLogger("result_cache")
 
 DEFAULT_RUNTIME_ROOT = Path("/var/lib/websub-workers")
+DEFAULT_RESULTS_MIRROR = Path(
+    "/run/media/mbellehumeur/Backup Plus/websub-results"
+)
 OPTIONS_HASH_LEN = 16
 
 
@@ -66,6 +77,27 @@ def results_dir() -> Path:
     return runtime_root() / "results"
 
 
+def mirror_results_dir() -> Optional[Path]:
+    """External results root when mounted; ``None`` if unavailable.
+
+    Env ``WEBSUB_RESULTS_MIRROR`` overrides the default Backup Plus path.
+    Empty env disables the mirror. Parent of the mirror path must exist
+    (USB mounted); otherwise returns ``None``.
+    """
+    raw = os.environ.get("WEBSUB_RESULTS_MIRROR")
+    if raw is None:
+        mirror = DEFAULT_RESULTS_MIRROR
+    else:
+        text = raw.strip()
+        if not text:
+            return None
+        mirror = Path(text).expanduser()
+    parent = mirror.parent
+    if not parent.is_dir():
+        return None
+    return mirror
+
+
 def _safe_topic_dir_name(topic: str) -> str:
     safe = re.sub(r"[^\w.\-]+", "_", (topic or "").strip())
     return safe or "topic"
@@ -101,7 +133,8 @@ def job_scratch_dir(product: str, topic: str, *, stamp_ms: Optional[int] = None)
     return job_dir
 
 
-def result_dir(
+def _result_dir_under(
+    root: Path,
     product: str,
     series_key: SeriesKey,
     model: str,
@@ -114,7 +147,32 @@ def result_dir(
     id_seg = _safe_path_segment(series_key.value, label="series_key.value")
     model_seg = _safe_path_segment(model, label="model")
     hash_seg = _safe_path_segment(options_hash_value, label="options_hash")
-    return results_dir() / product_seg / kind / id_seg / model_seg / hash_seg
+    return root / product_seg / kind / id_seg / model_seg / hash_seg
+
+
+def result_dir(
+    product: str,
+    series_key: SeriesKey,
+    model: str,
+    options_hash_value: str,
+) -> Path:
+    return _result_dir_under(
+        results_dir(), product, series_key, model, options_hash_value
+    )
+
+
+def mirror_result_dir(
+    product: str,
+    series_key: SeriesKey,
+    model: str,
+    options_hash_value: str,
+) -> Optional[Path]:
+    mirror = mirror_results_dir()
+    if mirror is None:
+        return None
+    return _result_dir_under(
+        mirror, product, series_key, model, options_hash_value
+    )
 
 
 def _context_series_instance_uid(message: Mapping[str, Any]) -> Optional[str]:
@@ -222,14 +280,8 @@ def resolve_series_key(
     return SeriesKey(kind="content", value=digest.hexdigest())
 
 
-def lookup_complete(
-    product: str,
-    series_key: SeriesKey,
-    model: str,
-    options: Mapping[str, Any],
-) -> Optional[CacheHit]:
-    ohash = options_hash(options)
-    root = result_dir(product, series_key, model, ohash)
+def _hit_from_root(root: Path) -> Optional[CacheHit]:
+    """Load a complete cache hit from a result directory, or ``None``."""
     meta_path = root / "meta.json"
     if not meta_path.is_file():
         return None
@@ -269,6 +321,74 @@ def lookup_complete(
         output_files=tuple(resolved),
         publish_as=publish_as,
     )
+
+
+def _copy_result_tree(src_root: Path, dest_root: Path) -> None:
+    """Replace ``dest_root`` with a copy of ``src_root`` (meta.json + output/)."""
+    if dest_root.exists():
+        shutil.rmtree(dest_root)
+    dest_root.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(src_root, dest_root)
+
+
+def _mirror_store(local_root: Path) -> None:
+    """Best-effort copy of one local result tree onto the USB mirror."""
+    mirror_root = mirror_results_dir()
+    if mirror_root is None:
+        return
+    try:
+        rel = local_root.resolve().relative_to(results_dir().resolve())
+    except ValueError:
+        LOGGER.warning(
+            "result cache: skip mirror; %s is not under %s",
+            local_root,
+            results_dir(),
+        )
+        return
+    dest = mirror_root / rel
+    try:
+        _copy_result_tree(local_root, dest)
+        LOGGER.info("result cache: mirrored to %s", dest)
+    except OSError as exc:
+        LOGGER.warning("result cache: mirror store failed (%s): %s", dest, exc)
+
+
+def lookup_complete(
+    product: str,
+    series_key: SeriesKey,
+    model: str,
+    options: Mapping[str, Any],
+) -> Optional[CacheHit]:
+    ohash = options_hash(options)
+    local_root = result_dir(product, series_key, model, ohash)
+    hit = _hit_from_root(local_root)
+    if hit is not None:
+        return hit
+
+    mirror_root = mirror_result_dir(product, series_key, model, ohash)
+    if mirror_root is None:
+        return None
+    mirror_hit = _hit_from_root(mirror_root)
+    if mirror_hit is None:
+        return None
+
+    LOGGER.info(
+        "result cache: mirror hit %s — hydrating to %s",
+        mirror_root,
+        local_root,
+    )
+    try:
+        _copy_result_tree(mirror_root, local_root)
+    except OSError as exc:
+        LOGGER.warning(
+            "result cache: hydrate from mirror failed (%s -> %s): %s",
+            mirror_root,
+            local_root,
+            exc,
+        )
+        # Still return paths on the mirror so publish can proceed.
+        return mirror_hit
+    return _hit_from_root(local_root) or mirror_hit
 
 
 def store_complete(
@@ -330,4 +450,5 @@ def store_complete(
     tmp_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     tmp_path.replace(meta_path)
     LOGGER.info("result cache: stored complete result at %s", root)
+    _mirror_store(root)
     return root

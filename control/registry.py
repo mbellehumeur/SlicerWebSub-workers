@@ -18,6 +18,7 @@ ENTRYPOINTS: Dict[str, Optional[str]] = {
     "totalseg": "total_segmentator/total_segmentator_docker.py",
     "vox2seglam": "vox2seglam/vox2seglam_docker.py",
     "txrv": "torchxrayvision/torchxrayvision_docker.py",
+    "tangerine": "tangerine/tangerine_docker.py",
     "orchid": "orchid/orchid_websub.py",
     "flexray": None,
 }
@@ -29,6 +30,7 @@ ALTERNATE_SCRIPTS: Dict[str, List[str]] = {
     "vox2seglam": ["vox2seglam/vox2seglam.py"],
     "eucaim": ["eucaim/eucaim.py"],
     "txrv": ["torchxrayvision/torchxrayvision.py"],
+    "tangerine": ["tangerine/tangerine.py"],
 }
 
 
