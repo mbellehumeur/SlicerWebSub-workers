@@ -24,7 +24,7 @@ Weights are **not** baked in (KonfAI apps from Hugging Face):
 ```bash
 mkdir -p /var/lib/websub-workers/models/impactseg
 HF_HOME=/var/lib/websub-workers/models/impactseg \
-  huggingface-cli download HCedric/IMPACTSeg \
+  hf download HCedric/IMPACTSeg \
   --revision 21c630b7987c70fac1bd5dd4613f5b3bab56a3d8
 ```
 
@@ -40,8 +40,8 @@ python impactseg/impactseg_docker.py --local
 | `IMPACTSEG_DOCKER_IMAGE` | Image tag (default `websub/impactseg:cu128`) |
 | `IMPACTSEG_DEVICE` | `cuda` or `cpu` |
 | `IMPACTSEG_GPUS` | Docker `--gpus` value (`all`, or `none`/`cpu` to omit) |
-| `IMPACTSEG_MODEL` | `fine-3d` (default), `fine-2.5d`, `coarse` |
-| `IMPACTSEG_ENSEMBLE` | `1` (default) or `5` (`coarse` always 1) |
+| `IMPACTSEG_MODEL` | `fine-3d` (default), `fine-2.5d`, `coarse-3d` (alias `coarse`) |
+| `IMPACTSEG_ENSEMBLE` | `1` (default) or `5` (`coarse-*` always 1) |
 | `WEBSUB_TOOLS_DOCKER_IMAGE` | Tools sidecar tag (default `websub/tools:cpu`) |
 
 Optional Hub overrides: `event.context.model`, `event.context.ensemble`.
@@ -117,8 +117,8 @@ Plus a `dicom-send` of `segmentation.seg.dcm` targeted at the requester.
 - Title: **IMPACT-Seg**
 - Blurb: One model for CT, CBCT and MRI — 126 whole-body structures (or 11 coarse tissue/region classes) for radiotherapy imaging. Research use only.
 - Options:
-  - **Model** (default Fine 3D): `fine-3d` | `fine-2.5d` | `coarse`
-  - **Ensemble** (default 1 fold): `1` | `5` — disable / force `1` when model is `coarse`
+  - **Model** (default Fine 3D): `fine-3d` | `fine-2.5d` | `coarse` (maps to HF app `coarse-3d`)
+  - **Ensemble** (default 1 fold): `1` | `5` — disable / force `1` when model is coarse
 - CT / CBCT / MR enables Run; other modalities gated (“Needs CT / CBCT / MR”)
 - On success: load published DICOM SEG; summary log line; dialog stays open
 

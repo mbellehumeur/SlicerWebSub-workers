@@ -67,7 +67,8 @@ MODEL_ENV = "IMPACTSEG_MODEL"
 ENSEMBLE_ENV = "IMPACTSEG_ENSEMBLE"
 DEFAULT_MODEL = "fine-3d"
 DEFAULT_ENSEMBLE = 1
-ALLOWED_MODELS = ("fine-3d", "fine-2.5d", "coarse")
+# Hugging Face app folder names under HCedric/IMPACTSeg.
+ALLOWED_MODELS = ("fine-3d", "fine-2.5d", "coarse-3d")
 ALLOWED_ENSEMBLES = (1, 5)
 PREPROCESS_VERSION = "konfai-impactseg-v1"
 WEIGHTS_REVISION = "21c630b7987c70fac1bd5dd4613f5b3bab56a3d8"
@@ -83,6 +84,20 @@ def _context_str(ctx: Dict[str, Any], *keys: str) -> Optional[str]:
     return None
 
 
+def _normalize_model(raw: str) -> Optional[str]:
+    """Map UI aliases to KonfAI/HF app folder names."""
+    value = raw.strip().lower().replace("_", "-")
+    if value == "coarse":
+        value = "coarse-3d"
+    if value in ALLOWED_MODELS:
+        return value
+    return None
+
+
+def _is_coarse_model(model: str) -> bool:
+    return model.startswith("coarse")
+
+
 def _model_from_message(message: Optional[Dict[str, Any]] = None) -> str:
     if message:
         event = message.get("event") or {}
@@ -90,23 +105,20 @@ def _model_from_message(message: Optional[Dict[str, Any]] = None) -> str:
         if isinstance(ctx, dict):
             raw = _context_str(ctx, "model", "Model", "modelId", "model_id")
             if raw:
-                value = raw.strip().lower()
-                # Accept coarse-3d as alias for the CLI name ``coarse``.
-                if value in ("coarse-3d", "coarse_3d"):
-                    value = "coarse"
-                if value in ALLOWED_MODELS:
-                    return value
-    env = (os.environ.get(MODEL_ENV) or "").strip().lower()
-    if env in ("coarse-3d", "coarse_3d"):
-        env = "coarse"
-    if env in ALLOWED_MODELS:
-        return env
+                normalized = _normalize_model(raw)
+                if normalized:
+                    return normalized
+    env = (os.environ.get(MODEL_ENV) or "").strip()
+    if env:
+        normalized = _normalize_model(env)
+        if normalized:
+            return normalized
     return DEFAULT_MODEL
 
 
 def _ensemble_from_message(message: Optional[Dict[str, Any]] = None) -> int:
     model = _model_from_message(message)
-    if model == "coarse":
+    if _is_coarse_model(model):
         return 1
     if message:
         event = message.get("event") or {}
@@ -149,7 +161,9 @@ def _inference_options(message: Optional[Dict[str, Any]] = None) -> Dict[str, An
 
 def _structures_tsv_for_model(model: str) -> Path:
     name = (
-        "structures_coarse.tsv" if model == "coarse" else "structures_fine.tsv"
+        "structures_coarse.tsv"
+        if _is_coarse_model(model)
+        else "structures_fine.tsv"
     )
     return _SCRIPT_DIR / "docker" / name
 

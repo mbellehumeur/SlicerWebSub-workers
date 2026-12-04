@@ -11,7 +11,6 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     HOME=/root \
     HF_HOME=/models \
-    HF_HUB_OFFLINE=1 \
     IMPACTSEG_DEVICE=cuda \
     IMPACTSEG_MODEL=fine-3d \
     IMPACTSEG_ENSEMBLE=1 \

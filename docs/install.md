@@ -188,7 +188,7 @@ docker build -t websub/impactseg:cu128 \
   -f impactseg/docker/Dockerfile impactseg/docker
 mkdir -p /var/lib/websub-workers/models/impactseg
 HF_HOME=/var/lib/websub-workers/models/impactseg \
-  huggingface-cli download HCedric/IMPACTSeg \
+  hf download HCedric/IMPACTSeg \
   --revision 21c630b7987c70fac1bd5dd4613f5b3bab56a3d8
 ```
 

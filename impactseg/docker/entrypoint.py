@@ -7,8 +7,9 @@ Expects mounts:
   /models       — host HF_HOME with HCedric/IMPACTSeg snapshot (read-only)
 
 Env:
-  IMPACTSEG_MODEL     — fine-3d | fine-2.5d | coarse (default fine-3d)
-  IMPACTSEG_ENSEMBLE  — 1 | 5 (default 1; coarse forced to 1)
+  IMPACTSEG_MODEL     — fine-3d | fine-2.5d | coarse-3d (default fine-3d;
+                        alias ``coarse`` → coarse-3d)
+  IMPACTSEG_ENSEMBLE  — 1 | 5 (default 1; coarse-* forced to 1)
   IMPACTSEG_DEVICE    — cuda | cpu (default cuda)
   HF_HOME             — Hugging Face home (default /models)
 """
@@ -23,7 +24,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-ALLOWED_MODELS = ("fine-3d", "fine-2.5d", "coarse")
+ALLOWED_MODELS = ("fine-3d", "fine-2.5d", "coarse-3d")
 ALLOWED_ENSEMBLES = (1, 5)
 
 
@@ -50,8 +51,9 @@ def _pick_input_nifti(input_dir: Path) -> Path:
 
 def _resolve_model() -> str:
     raw = (os.environ.get("IMPACTSEG_MODEL") or "fine-3d").strip().lower()
-    if raw in ("coarse-3d", "coarse_3d"):
-        raw = "coarse"
+    raw = raw.replace("_", "-")
+    if raw == "coarse":
+        raw = "coarse-3d"
     if raw not in ALLOWED_MODELS:
         _log(f"unknown IMPACTSEG_MODEL={raw!r}; using fine-3d")
         return "fine-3d"
@@ -59,7 +61,7 @@ def _resolve_model() -> str:
 
 
 def _resolve_ensemble(model: str) -> int:
-    if model == "coarse":
+    if model.startswith("coarse"):
         return 1
     raw = (os.environ.get("IMPACTSEG_ENSEMBLE") or "1").strip()
     try:
@@ -93,32 +95,75 @@ def _resolve_device() -> str:
     return "cuda"
 
 
-def _find_label_nifti(output_dir: Path, exclude: Optional[Path] = None) -> Optional[Path]:
+def _is_label_candidate(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    if "prepared" in path.parts:
+        return False
+    lower = path.name.lower()
+    if lower.endswith("_image.nii.gz") or lower.endswith("_image.nii"):
+        return False
+    return True
+
+
+def _prefer_label(candidates: List[Path]) -> Optional[Path]:
+    if not candidates:
+        return None
+    for path in candidates:
+        lower = path.name.lower()
+        if lower in ("output.mha", "output.nii", "output.nii.gz"):
+            return path
+    for path in candidates:
+        lower = path.name.lower()
+        if "seg" in lower or "mask" in lower or "label" in lower or lower.startswith(
+            "output."
+        ):
+            return path
+    return candidates[0]
+
+
+def _find_label_volume(output_dir: Path) -> Optional[Path]:
+    """Locate KonfAI label output (.mha preferred; NIfTI accepted)."""
     preferred = output_dir / "segmentation.nii.gz"
     if preferred.is_file():
         return preferred
-    candidates: List[Path] = []
+
+    mha = [
+        p
+        for p in sorted(output_dir.rglob("*.mha"))
+        if _is_label_candidate(p)
+    ]
+    found = _prefer_label(mha)
+    if found is not None:
+        return found
+
+    nifti: List[Path] = []
     for pattern in ("*.nii.gz", "*.nii"):
-        for path in sorted(output_dir.rglob(pattern)):
-            if not path.is_file():
-                continue
-            if exclude is not None and path.resolve() == exclude.resolve():
-                continue
-            # Skip obvious non-label intermediates if present.
-            lower = path.name.lower()
-            if "prepared" in path.parts:
-                continue
-            if lower.endswith("_image.nii.gz") or lower.endswith("_image.nii"):
-                continue
-            candidates.append(path)
-    if not candidates:
-        return None
-    # Prefer names that look like segmentations.
-    for path in candidates:
-        lower = path.name.lower()
-        if "seg" in lower or "mask" in lower or "label" in lower:
-            return path
-    return candidates[0]
+        nifti.extend(
+            p for p in sorted(output_dir.rglob(pattern)) if _is_label_candidate(p)
+        )
+    return _prefer_label(nifti)
+
+
+def _write_segmentation_nifti(label: Path, dest: Path) -> None:
+    """Copy NIfTI or convert MetaImage (.mha) → compressed NIfTI."""
+    lower = label.name.lower()
+    if lower.endswith(".nii.gz"):
+        shutil.copy2(label, dest)
+        return
+    if lower.endswith(".nii"):
+        # Re-write as .nii.gz for a stable host contract.
+        import SimpleITK as sitk
+
+        sitk.WriteImage(sitk.ReadImage(str(label)), str(dest), True)
+        return
+    if lower.endswith(".mha") or lower.endswith(".mhd"):
+        import SimpleITK as sitk
+
+        _log(f"converting {label.name} → {dest.name}")
+        sitk.WriteImage(sitk.ReadImage(str(label)), str(dest), True)
+        return
+    raise RuntimeError(f"unsupported label format: {label}")
 
 
 def main() -> int:
@@ -127,7 +172,8 @@ def main() -> int:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     os.environ.setdefault("HF_HOME", "/models")
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    # Leave HF_HUB_OFFLINE unset: KonfAI verifies app folders via the Hub API.
+    # Weights under HF_HOME remain cached and are not re-downloaded.
 
     nifti = _pick_input_nifti(input_dir)
     model = _resolve_model()
@@ -165,20 +211,17 @@ def main() -> int:
         _log(f"impact-seg-konfai exited {proc.returncode}")
         return proc.returncode
 
-    label = _find_label_nifti(scratch)
+    label = _find_label_volume(scratch)
     if label is None:
-        _log(f"no label NIfTI under {scratch}")
+        _log(f"no label volume (.mha/.nii*) under {scratch}")
         return 2
 
     dest = output_dir / "segmentation.nii.gz"
-    if label.suffixes[-2:] == [".nii", ".gz"] or label.name.endswith(".nii.gz"):
-        shutil.copy2(label, dest)
-    else:
-        # Plain .nii — still publish as .nii.gz name expected by the host runner
-        # by copying content; host accepts either via _find_seg_nifti.
-        dest_nii = output_dir / "segmentation.nii"
-        shutil.copy2(label, dest_nii)
-        dest = dest_nii
+    try:
+        _write_segmentation_nifti(label, dest)
+    except Exception as exc:  # noqa: BLE001
+        _log(f"failed to normalize label {label}: {exc}")
+        return 3
 
     meta = {
         "model": model,
@@ -186,7 +229,7 @@ def main() -> int:
         "device": device,
         "input": nifti.name,
         "seg": dest.name,
-        "source_label": label.name,
+        "source_label": str(label.relative_to(scratch)),
     }
     (output_dir / "meta.json").write_text(
         json.dumps(meta, indent=2) + "\n", encoding="utf-8"

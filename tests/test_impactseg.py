@@ -43,11 +43,11 @@ def test_inference_options_defaults() -> None:
 def test_model_from_context(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("IMPACTSEG_MODEL", "fine-2.5d")
     message = {"event": {"context": {"model": "coarse"}}}
-    assert ims._model_from_message(message) == "coarse"
+    assert ims._model_from_message(message) == "coarse-3d"
     options = ims._inference_options(message)
-    assert options["impactseg_model"] == "coarse"
+    assert options["impactseg_model"] == "coarse-3d"
     assert options["ensemble"] == 1
-    assert options["model"] == "coarse-e1"
+    assert options["model"] == "coarse-3d-e1"
 
 
 def test_model_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -57,8 +57,10 @@ def test_model_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_coarse_alias() -> None:
+    message = {"event": {"context": {"model": "coarse"}}}
+    assert ims._model_from_message(message) == "coarse-3d"
     message = {"event": {"context": {"model": "coarse-3d"}}}
-    assert ims._model_from_message(message) == "coarse"
+    assert ims._model_from_message(message) == "coarse-3d"
 
 
 def test_invalid_model_falls_back() -> None:
@@ -79,6 +81,7 @@ def test_coarse_forces_ensemble_one(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("IMPACTSEG_ENSEMBLE", "5")
     message = {"event": {"context": {"model": "coarse", "ensemble": "5"}}}
     assert ims._ensemble_from_message(message) == 1
+    assert ims._inference_options(message)["model"] == "coarse-3d-e1"
 
 
 def test_final_status_line() -> None:
@@ -105,7 +108,7 @@ def test_result_status_line(tmp_path: Path) -> None:
 
 def test_structures_tsv_paths() -> None:
     fine = ims._structures_tsv_for_model("fine-3d")
-    coarse = ims._structures_tsv_for_model("coarse")
+    coarse = ims._structures_tsv_for_model("coarse-3d")
     assert fine.name == "structures_fine.tsv"
     assert coarse.name == "structures_coarse.tsv"
     assert fine.is_file()
@@ -128,8 +131,9 @@ def test_resolve_input_nifti(tmp_path: Path) -> None:
 def test_docker_runner_model_and_ensemble(monkeypatch: pytest.MonkeyPatch) -> None:
     assert runner.model_value() == "fine-3d"
     assert runner.model_value("fine-2.5d") == "fine-2.5d"
-    assert runner.model_value("coarse-3d") == "coarse"
+    assert runner.model_value("coarse") == "coarse-3d"
+    assert runner.model_value("coarse-3d") == "coarse-3d"
     assert runner.model_value("nope") == "fine-3d"
     assert runner.ensemble_value(5, model="fine-3d") == 5
-    assert runner.ensemble_value(5, model="coarse") == 1
+    assert runner.ensemble_value(5, model="coarse-3d") == 1
     assert runner.ensemble_value(None, model="fine-3d") == 1

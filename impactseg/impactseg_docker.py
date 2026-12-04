@@ -15,7 +15,7 @@ Weights (not baked in)::
 
     mkdir -p /var/lib/websub-workers/models/impactseg
     HF_HOME=/var/lib/websub-workers/models/impactseg \\
-      huggingface-cli download HCedric/IMPACTSeg \\
+      hf download HCedric/IMPACTSeg \\
       --revision 21c630b7987c70fac1bd5dd4613f5b3bab56a3d8
 
 Then::
@@ -28,7 +28,8 @@ Env:
   IMPACTSEG_DEVICE          — cuda | cpu
   IMPACTSEG_GPUS            — Docker --gpus value (default all)
   IMPACTSEG_DOCKER_SHM_SIZE — Docker --shm-size (default 8g)
-  IMPACTSEG_MODEL           — fine-3d (default) | fine-2.5d | coarse
+  IMPACTSEG_MODEL           — fine-3d (default) | fine-2.5d | coarse-3d
+                              (alias: coarse)
   IMPACTSEG_ENSEMBLE        — 1 (default) | 5
   WEBSUB_TOOLS_DOCKER_IMAGE — override tools sidecar tag
 

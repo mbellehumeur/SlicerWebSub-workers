@@ -73,7 +73,7 @@ def ensure_weights(
     hint = (
         f"IMPACTSeg weights not found under {models_dir}. Download once:\n"
         f"  mkdir -p {models_dir}\n"
-        f"  HF_HOME={models_dir} huggingface-cli download {HF_REPO} "
+        f"  HF_HOME={models_dir} hf download {HF_REPO} "
         f"--revision 21c630b7987c70fac1bd5dd4613f5b3bab56a3d8"
     )
     LOGGER.error(hint)
@@ -95,16 +95,16 @@ def _resolve_gpus() -> str:
 
 
 def model_value(model: Optional[str] = None) -> str:
-    raw = (model or "").strip().lower()
-    if raw in ("coarse-3d", "coarse_3d"):
-        raw = "coarse"
-    if raw in ("fine-3d", "fine-2.5d", "coarse"):
+    raw = (model or "").strip().lower().replace("_", "-")
+    if raw == "coarse":
+        raw = "coarse-3d"
+    if raw in ("fine-3d", "fine-2.5d", "coarse-3d"):
         return raw
     return DEFAULT_MODEL
 
 
 def ensemble_value(ensemble: Optional[int] = None, *, model: str = DEFAULT_MODEL) -> int:
-    if model == "coarse":
+    if model.startswith("coarse"):
         return 1
     if ensemble in (1, 5):
         return int(ensemble)
@@ -182,11 +182,11 @@ def _docker_once(
     command: List[str] = ["docker", "run", "--rm", "-t", "--shm-size", shm_size]
     if gpus:
         command += ["--gpus", gpus]
+    # Do not set HF_HUB_OFFLINE: KonfAI still lists the Hub app tree over HTTP
+    # even when weights are already cached under HF_HOME. Blobs stay local.
     command += [
         "-e",
         "HF_HOME=/models",
-        "-e",
-        "HF_HUB_OFFLINE=1",
         "-e",
         f"IMPACTSEG_MODEL={model}",
         "-e",
@@ -198,7 +198,7 @@ def _docker_once(
         "-v",
         f"{docker_out}:/data/output",
         "-v",
-        f"{models_dir}:/models:ro",
+        f"{models_dir}:/models",
         tag,
     ]
 
