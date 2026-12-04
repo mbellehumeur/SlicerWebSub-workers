@@ -1,68 +1,112 @@
-# FleXray Hub product (stub)
+# FleXray Hub service provider
 
-Upstream: [FleXray](https://flexray.csail.mit.edu/) — universal clinical X-ray
-anatomy segmentation (MIT CSAIL / MGH / HMS). Paper: [arXiv:2609.26756](https://arxiv.org/abs/2609.26756).
+Upstream: [FleXray](https://flexray.csail.mit.edu/) —
+universal clinical X-ray anatomy segmentation (60 structures). Paper:
+[arXiv:2609.26756](https://arxiv.org/abs/2609.26756).
 
-> **Status:** scaffold only. `products/flexray/flexray.py` does not run inference
-> or subscribe to the hub yet. The worklist exposes FleXray under **Local Inference**
-> (info card). Remote Inference / Hub job wiring will come later.
+**Research / non-commercial (CC-BY-NC-4.0 weights). Not for diagnostic or clinical decision making.**
 
-## Paths
+## Docker image (required)
+
+```bash
+docker build -t websub/flexray:cu128 \
+  -f flexray/docker/Dockerfile flexray/docker
+```
+
+Weights are **not** baked in (flagship member by default):
+
+```bash
+mkdir -p /var/lib/websub-workers/models/flexray
+huggingface-cli download VictorButoi/flexray \
+  --revision 6b63ddf09cfdff99aea494e3738cf243a4e22cdb \
+  --local-dir /var/lib/websub-workers/models/flexray/hf \
+  --include "members/flux0375/*" "ensemble.json" \
+  --exclude "*.onnx"
+```
+
+For `quality=high|xhigh`, download the full ensemble (omit the `--include` filter; keep `--exclude "*.onnx"`). See [`docker/README.md`](docker/README.md).
+
+```bash
+python flexray/flexray_docker.py --local
+```
+
+| Env | Meaning |
+|-----|---------|
+| `FLEXRAY_DOCKER_IMAGE` | Image tag (default `websub/flexray:cu128`) |
+| `FLEXRAY_DEVICE` | `cuda` or `cpu` |
+| `FLEXRAY_GPUS` | Docker `--gpus` value (`all`, or `none`/`cpu` to omit) |
+| `FLEXRAY_QUALITY` | `low` (default), `normal`, `high`, `xhigh` |
+| `FLEXRAY_THRESHOLD` | Mask threshold (default `0.5`) |
+
+Optional EC option: `event.context.quality` (same values as the env var).
+
+## Control panel
 
 | Field | Value |
 |-------|--------|
 | Product | `FLEXRAY` |
-| Info JSON | `flexray/flexray.info.json` |
-| Script | `flexray/flexray.py` |
+| Info JSON | `flexray/flexray.info.json` (`id: flexray`) |
+| onMessage script | `flexray/flexray_docker.py` |
 
-Sync the info JSON into the hub JS client with:
+Hub events: `dicom-send`, `nifti-send` (rejected), `status-request`.
+
+## Job flow
+
+1. Inbound `dicom-send` → download → pick one CR/DX (or PNG/JPEG) radiograph.
+2. GPU container runs FleXray (`flexray[dicom]`), un-resizes masks to source Rows×Columns, writes BINARY DICOM SEG.
+3. Publish SEG via `dicom-send` to the requester, a compact `RESULT: {…}` status line, then **`Segmentation complete`**.
+4. Cache under `/var/lib/websub-workers/results/FLEXRAY/…`.
+
+Quality mapping (upstream CLI):
+
+| quality | Flags |
+|---------|--------|
+| `low` | flagship, 1 pass |
+| `normal` | flagship, `--tta-samples 8` |
+| `high` | `--ensemble` |
+| `xhigh` | `--ensemble --tta-samples 8` |
+
+## Evidence Creator dialog — SlicerWebSub-js handoff
+
+Implement in [SlicerWebSub-js](https://github.com/mbellehumeur/SlicerWebSub-js)
+on the client machine. Closest analogues: TorchXRayVision (CR/DX) + dental/EUCAIM (SEG overlay).
+
+### 1. Sync product card
 
 ```bash
-# from SlicerWebSub-js/ (or hub-js-client/)
-node tools/sync_inference_info.js
+node packages/client/tools/sync_inference_info.js
 ```
 
-## Worklist cases
+(Ensure `flexray.info.json` is listed in the sync script if not already.)
 
-The Integrated Worklist org filter **FleXray** (`flexray`) is the default list:
-20 public IDC CR/DX radiographs (`worklist/flexray-manifest.json`). Clicking the
-Evidence Creators **FleXray** button switches to that org. Cases open via IDC direct S3
-(`openMode: idc`). CR/DX rows open in OHIF.
+### 2. Catalog / protocol wiring
 
-The [official browser demo](https://flexray.csail.mit.edu/) is not DICOM: its
-`demo_manifest.json` samples are PNGs (**AC joints**, **oblique neck**, **hands
-& wrists**). Those files are not on IDC. This worklist instead picks IDC CR/DX
-series that cover the same anatomy the demo and paper emphasize (neck/C-spine,
-shoulder, chest including pediatric and ribs, abdomen, pelvis/hip, lumbar and
-thoracic spine including L-spine AP, elbow, femur, skull). **IDC has no public
-hand/wrist CR/DX series.**
+| File | Change |
+|------|--------|
+| `inferenceServers.js` / status protocol | Treat `FLEXRAY` as an inference product; optional `quality` in run context |
+| modality helpers | CR/DX eligibility for `flexray` |
+| Evidence Creators dialog | Quality select (default Low); gate non-radiograph modalities |
+| OHIF / SEG viewer | Load published DICOM SEG; treat **`Segmentation complete`** like other SEG products |
 
-Rebuild the frozen UID list (requires `idc-index`):
+Multi-instance: reuse existing picker (`target.product.name=FLEXRAY` +
+`target.subscriber.name`). See workers `docs/multi-instance.md`.
 
-```bash
-# from SlicerWebSub-js/
-python packages/worklist/tools/build_flexray_worklist.py
+### 3. RESULT contract
+
+```text
+RESULT: {"model":"flux0375","quality":"low","seg":"segmentation.seg.dcm","segment_count":12,"threshold":0.5}
+Segmentation complete
 ```
 
-| Worklist name | Collection | Modality |
-|---------------|------------|----------|
-| Chest PA · DX | lidc_idri | DX |
-| Chest PA · CR | covid_19_ar | CR |
-| Chest AP portable · CR | covid_19_ar | CR |
-| Chest AP · DX | midrc_ricord_1c | DX |
-| Chest LAT · CR | acrin_nsclc_fdg_pet | CR |
-| Ribs oblique · CR | acrin_nsclc_fdg_pet | CR |
-| Pediatric chest AP · CR | midrc_ricord_1c | CR |
-| Abdomen KUB AP · CR | covid_19_ny_sbu | CR |
-| Abdomen erect · DX | cmb_crc | DX |
-| Pelvis AP · CR | varepop_apollo | CR |
-| Hip AP · CR | varepop_apollo | CR |
-| C-spine LAT · DX | varepop_apollo | DX |
-| C-spine AP · DX | varepop_apollo | DX |
-| L-spine LAT · CR | cmb_mml | CR |
-| L-spine AP · CR | cmb_mml | CR |
-| T-spine LAT · CR | cmb_mml | CR |
-| Shoulder AP · DX | varepop_apollo | DX |
-| Elbow AP · CR | varepop_apollo | CR |
-| Femur · CR | cmb_mml | CR |
-| Skull LAT · CR | cmb_mml | CR |
+Plus a `dicom-send` of `segmentation.seg.dcm` targeted at the requester.
+
+### 4. Worklist
+
+The Integrated Worklist org filter **FleXray** (`flexray`) lists 20 public IDC
+CR/DX radiographs (`worklist/flexray-manifest.json` in SlicerWebSub-js).
+
+## Citation
+
+Victor Ion Butoi, Vivek Gopalakrishnan, John V. Guttag, Adrian V. Dalca, and Neel Dey (2026).
+FleXray: Universal Clinical X-ray Segmentation. arXiv:2609.26756.
+https://arxiv.org/abs/2609.26756

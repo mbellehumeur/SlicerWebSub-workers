@@ -164,6 +164,23 @@ For **EUCAIM** models, build local cu128 images (no Harbor) via
 [`eucaim/docker/build_cu128.sh`](../eucaim/docker/build_cu128.sh). Layers stay
 under `/var/lib/docker`. See [`eucaim/docker/README.md`](../eucaim/docker/README.md).
 
+For **FleXray** (CR/DX anatomy SEG), build the cu128 image and download HF
+weights (flagship `flux0375` by default):
+
+```bash
+docker build -t websub/flexray:cu128 \
+  -f flexray/docker/Dockerfile flexray/docker
+mkdir -p /var/lib/websub-workers/models/flexray
+huggingface-cli download VictorButoi/flexray \
+  --revision 6b63ddf09cfdff99aea494e3738cf243a4e22cdb \
+  --local-dir /var/lib/websub-workers/models/flexray/hf \
+  --include "members/flux0375/*" "ensemble.json" \
+  --exclude "*.onnx"
+```
+
+See [`flexray/docker/README.md`](../flexray/docker/README.md) and
+[`flexray/README.md`](../flexray/README.md).
+
 ## 4. Smoke checks (no large mHub / EUCAIM builds)
 
 ```bash
