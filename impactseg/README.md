@@ -70,6 +70,35 @@ Hub events: `dicom-send`, `nifti-send`, `status-request`.
 Inbound `nifti-send` skips DICOM conversion and publishes the NIfTI labelmap
 only (no reference series → no SEG).
 
+## Precompute worklist cache (fine-3d × 5 folds)
+
+Warm `/var/lib/websub-workers/results/IMPACTSEG/…` from the Hub worklist
+SegRoulette catalog so EC/OHIF requests hit the cache. Settings are fixed to
+**`fine-3d` / `ensemble=5`**. Complete `fine-3d-e5` hits are skipped (including
+series already run from IDC · ABDOMEN · CT).
+
+```bash
+# Dry-run: probe SeriesInstanceUID, report skip vs would_run
+python impactseg/tools/precompute_worklist.py --idc-category ABDOMEN:CT --dry-run
+
+# Smoke one series (--limit ignores cache skips)
+python impactseg/tools/precompute_worklist.py --idc-category ABDOMEN:CT --limit 1
+
+# Finish ABDOMEN:CT (resume-safe; skips complete fine-3d-e5 hits)
+python impactseg/tools/precompute_worklist.py --idc-category ABDOMEN:CT
+
+# All CT/MR rows in the catalog (multi-day)
+python impactseg/tools/precompute_worklist.py --all
+```
+
+Optional: `--manifest /path/to/segroulette-worklist.json` (otherwise downloads
+from SlicerWebSub-js), `--progress PATH`, `--keep-jobs`. Progress JSONL defaults
+to `/var/lib/websub-workers/jobs/IMPACTSEG/precompute-progress.jsonl`.
+`--limit N` stops after N non-skip rows so smoke still runs after existing cache hits.
+
+Requires local `websub/impactseg:cu128`, `websub/tools:cpu`, and HF weights with
+all five `fine-3d` folds.
+
 ## Evidence Creator dialog — SlicerWebSub-js handoff
 
 Implement in [SlicerWebSub-js](https://github.com/mbellehumeur/SlicerWebSub-js)

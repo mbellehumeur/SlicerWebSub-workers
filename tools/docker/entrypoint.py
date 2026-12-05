@@ -42,6 +42,39 @@ def _list_nifti(dir_path: Path) -> List[Path]:
     )
 
 
+def _nifti_stem(path: Path) -> str:
+    name = path.name
+    if name.endswith(".nii.gz"):
+        return name[: -len(".nii.gz")]
+    if name.endswith(".nii"):
+        return name[: -len(".nii")]
+    return path.stem
+
+
+def _is_dcm2niix_eq_companion(path: Path) -> bool:
+    """True for dcm2niix equalized-spacing sidecars (``*_Eq*``)."""
+    return "_Eq" in _nifti_stem(path)
+
+
+def _pick_primary_nifti(niftis: Sequence[Path]) -> Path:
+    """Prefer the acquired volume; ignore dcm2niix ``_Eq`` companions."""
+    primary = [p for p in niftis if not _is_dcm2niix_eq_companion(p)]
+    ignored = [p for p in niftis if _is_dcm2niix_eq_companion(p)]
+    if ignored:
+        _log(
+            "ignoring dcm2niix equalized companion(s): "
+            + ", ".join(p.name for p in ignored)
+        )
+    chosen = primary if primary else list(niftis)
+    if len(chosen) != 1:
+        names = ", ".join(p.name for p in niftis)
+        raise RuntimeError(
+            "dcm2niix produced multiple NIfTI files "
+            f"({names}); expected a single series under /data/input"
+        )
+    return chosen[0]
+
+
 def _cmd_dicom_to_nifti(input_dir: Path, output_dir: Path) -> Path:
     """Convert a single DICOM series to ``volume.nii.gz`` via dcm2niix."""
     if not input_dir.is_dir():
@@ -87,17 +120,11 @@ def _cmd_dicom_to_nifti(input_dir: Path, output_dir: Path) -> Path:
             raise RuntimeError(
                 "dcm2niix produced no NIfTI under temporary output"
             )
-        if len(niftis) > 1:
-            names = ", ".join(p.name for p in niftis)
-            raise RuntimeError(
-                "dcm2niix produced multiple NIfTI files "
-                f"({names}); expected a single series under /data/input"
-            )
+        src = _pick_primary_nifti(niftis)
         dest = output_dir / "volume.nii.gz"
         if dest.exists():
             dest.unlink()
         # Normalize name even if dcm2niix wrote volume.nii
-        src = niftis[0]
         if src.name.endswith(".nii.gz"):
             shutil.move(str(src), str(dest))
         else:
@@ -110,8 +137,29 @@ def _cmd_dicom_to_nifti(input_dir: Path, output_dir: Path) -> Path:
         return dest
 
 
+def _slice_normal(ds) -> Optional[np.ndarray]:
+    """Unit normal from ImageOrientationPatient, or None if missing."""
+    iop = getattr(ds, "ImageOrientationPatient", None)
+    if iop is None or len(iop) < 6:
+        return None
+    row_dir = np.array([float(x) for x in iop[0:3]], dtype=float)
+    col_dir = np.array([float(x) for x in iop[3:6]], dtype=float)
+    normal = np.cross(row_dir, col_dir)
+    norm = float(np.linalg.norm(normal))
+    if norm < 1e-8:
+        return None
+    return normal / norm
+
+
+def _ipp_along_normal(ds, normal: np.ndarray) -> float:
+    ipp = getattr(ds, "ImagePositionPatient", None)
+    if ipp is None or len(ipp) < 3:
+        return 0.0
+    return float(np.dot(np.array([float(x) for x in ipp], dtype=float), normal))
+
+
 def _load_dicom_series(ref_dir: Path) -> List:
-    """Load single-frame DICOM images sorted by ImagePositionPatient."""
+    """Load single-frame DICOM images sorted along the slice normal."""
     import highdicom as hd
     import pydicom
 
@@ -162,21 +210,58 @@ def _load_dicom_series(ref_dir: Path) -> List:
             "expected a single series"
         )
 
-    def _sort_key(ds) -> Tuple:
-        ipp = getattr(ds, "ImagePositionPatient", None)
-        if ipp is not None and len(ipp) >= 3:
-            return (float(ipp[2]), float(ipp[1]), float(ipp[0]))
-        return (int(getattr(ds, "InstanceNumber", 0) or 0),)
+    normal = _slice_normal(datasets[0])
+    if normal is not None:
+        datasets.sort(
+            key=lambda ds: (
+                _ipp_along_normal(ds, normal),
+                int(getattr(ds, "InstanceNumber", 0) or 0),
+            )
+        )
+    else:
 
-    datasets.sort(key=_sort_key)
+        def _sort_key(ds) -> Tuple:
+            ipp = getattr(ds, "ImagePositionPatient", None)
+            if ipp is not None and len(ipp) >= 3:
+                return (float(ipp[2]), float(ipp[1]), float(ipp[0]))
+            return (int(getattr(ds, "InstanceNumber", 0) or 0),)
+
+        datasets.sort(key=_sort_key)
+
     _log(f"loaded {len(datasets)} reference DICOM frames")
     return datasets
+
+
+def _dicom_plane_direction(ds) -> Tuple[float, ...]:
+    """SimpleITK direction (row-major) for a single DICOM frame (Z = normal)."""
+    iop = [float(x) for x in ds.ImageOrientationPatient]
+    row_dir = np.array(iop[0:3], dtype=float)
+    col_dir = np.array(iop[3:6], dtype=float)
+    slice_dir = np.cross(row_dir, col_dir)
+    norm = float(np.linalg.norm(slice_dir))
+    if norm > 1e-8:
+        slice_dir = slice_dir / norm
+    return (
+        row_dir[0],
+        col_dir[0],
+        slice_dir[0],
+        row_dir[1],
+        col_dir[1],
+        slice_dir[1],
+        row_dir[2],
+        col_dir[2],
+        slice_dir[2],
+    )
 
 
 def _nifti_labelmap_to_frames(
     seg_path: Path, source_images: Sequence
 ) -> np.ndarray:
-    """Return uint8 labelmap shaped (frames, rows, cols) aligned to DICOM."""
+    """Return uint8 labelmap shaped (frames, rows, cols) aligned to DICOM.
+
+    Each DICOM frame is sampled independently in patient space so irregular
+    slice spacing / missing slices stay aligned with the reference series.
+    """
     import nibabel as nib
     import SimpleITK as sitk
 
@@ -191,53 +276,21 @@ def _nifti_labelmap_to_frames(
     if data.ndim != 3:
         raise RuntimeError(f"expected 3D labelmap, got shape {data.shape}")
 
-    # nibabel array is typically (i, j, k); DICOM frames are (k, row, col)
-    # with row=y, col=x. Prefer SimpleITK for spatial resampling to DICOM grid.
     sitk_img = sitk.ReadImage(str(seg_path))
-    target = sitk.Image(cols, rows, n_frames, sitk.sitkUInt16)
 
-    # Build target geometry from first/last DICOM when spacing/orientation exist
-    first = source_images[0]
-    spacing_x = float(getattr(first, "PixelSpacing", [1.0, 1.0])[1])
-    spacing_y = float(getattr(first, "PixelSpacing", [1.0, 1.0])[0])
-    # Slice spacing from adjacent ImagePositionPatient when possible
-    if n_frames >= 2:
-        ipp0 = np.array(source_images[0].ImagePositionPatient, dtype=float)
-        ipp1 = np.array(source_images[1].ImagePositionPatient, dtype=float)
-        spacing_z = float(np.linalg.norm(ipp1 - ipp0)) or 1.0
-    else:
-        spacing_z = float(
-            getattr(first, "SpacingBetweenSlices", None)
-            or getattr(first, "SliceThickness", None)
-            or 1.0
+    # Require IPP/IOP on every frame for spatial packing.
+    missing_geom = [
+        i
+        for i, ds in enumerate(source_images)
+        if getattr(ds, "ImagePositionPatient", None) is None
+        or getattr(ds, "ImageOrientationPatient", None) is None
+    ]
+    if missing_geom:
+        _log(
+            "warning: missing IPP/IOP on "
+            f"{len(missing_geom)} frame(s); using nearest shape match"
         )
-
-    iop = getattr(first, "ImageOrientationPatient", None)
-    ipp = getattr(first, "ImagePositionPatient", None)
-    if iop is not None and ipp is not None:
-        iop = [float(x) for x in iop]
-        row_dir = np.array(iop[0:3], dtype=float)
-        col_dir = np.array(iop[3:6], dtype=float)
-        slice_dir = np.cross(row_dir, col_dir)
-        direction = (
-            row_dir[0],
-            col_dir[0],
-            slice_dir[0],
-            row_dir[1],
-            col_dir[1],
-            slice_dir[1],
-            row_dir[2],
-            col_dir[2],
-            slice_dir[2],
-        )
-        target.SetDirection(direction)
-        target.SetOrigin(tuple(float(x) for x in ipp))
-        target.SetSpacing((spacing_x, spacing_y, spacing_z))
-    else:
-        # Fall back to shape-only nearest copy when geometry tags are missing
-        _log("warning: missing IPP/IOP; using nearest shape match")
         arr = np.asarray(data)
-        # Guess axis order: put the axis closest to n_frames first
         if arr.shape[2] == n_frames:
             arr = np.transpose(arr, (2, 1, 0))
         elif arr.shape[0] == n_frames:
@@ -255,18 +308,46 @@ def _nifti_labelmap_to_frames(
             )
         return np.asarray(np.rint(arr), dtype=np.uint16).astype(np.uint8)
 
+    frames: List[np.ndarray] = []
     resampler = sitk.ResampleImageFilter()
-    resampler.SetReferenceImage(target)
     resampler.SetInterpolator(sitk.sitkNearestNeighbor)
     resampler.SetDefaultPixelValue(0)
     resampler.SetOutputPixelType(sitk.sitkUInt16)
-    resampled = resampler.Execute(sitk_img)
-    arr = sitk.GetArrayFromImage(resampled)  # (z, y, x) == (frames, rows, cols)
-    if arr.shape != (n_frames, rows, cols):
-        raise RuntimeError(
-            f"resampled shape {arr.shape} != expected "
-            f"{(n_frames, rows, cols)}"
+
+    for ds in source_images:
+        fr = int(ds.Rows)
+        fc = int(ds.Columns)
+        if fr != rows or fc != cols:
+            raise RuntimeError(
+                f"inconsistent DICOM in-plane size {(fr, fc)} vs "
+                f"first frame {(rows, cols)}"
+            )
+        pixel_spacing = getattr(ds, "PixelSpacing", None) or [1.0, 1.0]
+        spacing_y = float(pixel_spacing[0])
+        spacing_x = float(pixel_spacing[1])
+        # Slice thickness only sets the single-voxel Z extent of the 2D plane.
+        spacing_z = float(
+            getattr(ds, "SpacingBetweenSlices", None)
+            or getattr(ds, "SliceThickness", None)
+            or 1.0
         )
+        plane = sitk.Image(fc, fr, 1, sitk.sitkUInt16)
+        plane.SetDirection(_dicom_plane_direction(ds))
+        plane.SetOrigin(tuple(float(x) for x in ds.ImagePositionPatient))
+        plane.SetSpacing((spacing_x, spacing_y, spacing_z))
+
+        resampler.SetReferenceImage(plane)
+        sampled = resampler.Execute(sitk_img)
+        arr2d = sitk.GetArrayFromImage(sampled)  # (1, rows, cols)
+        if arr2d.shape != (1, rows, cols):
+            raise RuntimeError(
+                f"per-frame resample shape {arr2d.shape} != "
+                f"expected {(1, rows, cols)}"
+            )
+        frames.append(arr2d[0])
+
+    arr = np.stack(frames, axis=0)
+    _log(f"per-frame resampled labelmap {arr.shape} from {seg_path.name}")
     return np.asarray(np.rint(arr), dtype=np.uint16).astype(np.uint8)
 
 
