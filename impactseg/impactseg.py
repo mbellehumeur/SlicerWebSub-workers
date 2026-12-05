@@ -66,7 +66,7 @@ FINAL_STATUS_LINE = "Segmentation complete"
 MODEL_ENV = "IMPACTSEG_MODEL"
 ENSEMBLE_ENV = "IMPACTSEG_ENSEMBLE"
 DEFAULT_MODEL = "fine-3d"
-DEFAULT_ENSEMBLE = 1
+DEFAULT_ENSEMBLE = 5
 # Hugging Face app folder names under HCedric/IMPACTSeg.
 ALLOWED_MODELS = ("fine-3d", "fine-2.5d", "coarse-3d")
 ALLOWED_ENSEMBLES = (1, 5)

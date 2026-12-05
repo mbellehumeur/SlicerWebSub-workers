@@ -30,7 +30,7 @@ Env:
   IMPACTSEG_DOCKER_SHM_SIZE — Docker --shm-size (default 8g)
   IMPACTSEG_MODEL           — fine-3d (default) | fine-2.5d | coarse-3d
                               (alias: coarse)
-  IMPACTSEG_ENSEMBLE        — 1 (default) | 5
+  IMPACTSEG_ENSEMBLE        — 5 (default) | 1
   WEBSUB_TOOLS_DOCKER_IMAGE — override tools sidecar tag
 
 Point the Service Provider onMessage at this script for GPU Docker inference.

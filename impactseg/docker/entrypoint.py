@@ -9,7 +9,7 @@ Expects mounts:
 Env:
   IMPACTSEG_MODEL     — fine-3d | fine-2.5d | coarse-3d (default fine-3d;
                         alias ``coarse`` → coarse-3d)
-  IMPACTSEG_ENSEMBLE  — 1 | 5 (default 1; coarse-* forced to 1)
+  IMPACTSEG_ENSEMBLE  — 1 | 5 (default 5; coarse-* forced to 1)
   IMPACTSEG_DEVICE    — cuda | cpu (default cuda)
   HF_HOME             — Hugging Face home (default /models)
 """
@@ -63,14 +63,14 @@ def _resolve_model() -> str:
 def _resolve_ensemble(model: str) -> int:
     if model.startswith("coarse"):
         return 1
-    raw = (os.environ.get("IMPACTSEG_ENSEMBLE") or "1").strip()
+    raw = (os.environ.get("IMPACTSEG_ENSEMBLE") or "5").strip()
     try:
         value = int(raw)
     except ValueError:
-        value = 1
+        value = 5
     if value not in ALLOWED_ENSEMBLES:
-        _log(f"unknown IMPACTSEG_ENSEMBLE={raw!r}; using 1")
-        return 1
+        _log(f"unknown IMPACTSEG_ENSEMBLE={raw!r}; using 5")
+        return 5
     return value
 
 

@@ -13,7 +13,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HF_HOME=/models \
     IMPACTSEG_DEVICE=cuda \
     IMPACTSEG_MODEL=fine-3d \
-    IMPACTSEG_ENSEMBLE=1 \
+    IMPACTSEG_ENSEMBLE=5 \
     PATH=/opt/venv/bin:$PATH
 
 RUN apt-get update && apt-get install -y --no-install-recommends \

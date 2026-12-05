@@ -192,8 +192,8 @@ HF_HOME=/var/lib/websub-workers/models/impactseg \
   --revision 21c630b7987c70fac1bd5dd4613f5b3bab56a3d8
 ```
 
-Default `ensemble=1` only needs one fold of the chosen fine app; `ensemble=5`
-needs all five folds. See [`impactseg/docker/README.md`](../impactseg/docker/README.md)
+Default `ensemble=5` needs all five folds of the chosen fine app; `ensemble=1`
+only needs one fold. See [`impactseg/docker/README.md`](../impactseg/docker/README.md)
 and [`impactseg/README.md`](../impactseg/README.md).
 
 ## 4. Smoke checks (no large mHub / EUCAIM builds)

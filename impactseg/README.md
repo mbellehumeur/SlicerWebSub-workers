@@ -28,8 +28,8 @@ HF_HOME=/var/lib/websub-workers/models/impactseg \
   --revision 21c630b7987c70fac1bd5dd4613f5b3bab56a3d8
 ```
 
-Default `ensemble=1` only needs one fold for the chosen fine app; set
-`ensemble=5` only after all five folds are present.
+Default `ensemble=5` needs all five folds for the chosen fine app; set
+`ensemble=1` if only a single fold is present.
 
 ```bash
 python impactseg/impactseg_docker.py --local
@@ -41,7 +41,7 @@ python impactseg/impactseg_docker.py --local
 | `IMPACTSEG_DEVICE` | `cuda` or `cpu` |
 | `IMPACTSEG_GPUS` | Docker `--gpus` value (`all`, or `none`/`cpu` to omit) |
 | `IMPACTSEG_MODEL` | `fine-3d` (default), `fine-2.5d`, `coarse-3d` (alias `coarse`) |
-| `IMPACTSEG_ENSEMBLE` | `1` (default) or `5` (`coarse-*` always 1) |
+| `IMPACTSEG_ENSEMBLE` | `5` (default) or `1` (`coarse-*` always 1) |
 | `WEBSUB_TOOLS_DOCKER_IMAGE` | Tools sidecar tag (default `websub/tools:cpu`) |
 
 Optional Hub overrides: `event.context.model`, `event.context.ensemble`.
@@ -135,7 +135,7 @@ Multi-instance: reuse existing picker (`target.product.name=IMPACTSEG` +
 ### 3. RESULT contract
 
 ```text
-RESULT: {"seg":"segmentation.seg.dcm","model":"fine-3d","ensemble":1,"cache_model":"fine-3d-e1"}
+RESULT: {"seg":"segmentation.seg.dcm","model":"fine-3d","ensemble":5,"cache_model":"fine-3d-e5"}
 Segmentation complete
 ```
 
@@ -147,7 +147,7 @@ Plus a `dicom-send` of `segmentation.seg.dcm` targeted at the requester.
 - Blurb: One model for CT, CBCT and MRI — 126 whole-body structures (or 11 coarse tissue/region classes) for radiotherapy imaging. Research use only.
 - Options:
   - **Model** (default Fine 3D): `fine-3d` | `fine-2.5d` | `coarse` (maps to HF app `coarse-3d`)
-  - **Ensemble** (default 1 fold): `1` | `5` — disable / force `1` when model is coarse
+  - **Ensemble** (default 5 folds): `1` | `5` — disable / force `1` when model is coarse
 - CT / CBCT / MR enables Run; other modalities gated (“Needs CT / CBCT / MR”)
 - On success: load published DICOM SEG; summary log line; dialog stays open
 

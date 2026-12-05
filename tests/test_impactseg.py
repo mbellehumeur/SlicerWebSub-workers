@@ -34,8 +34,8 @@ def _clear_impactseg_env(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_inference_options_defaults() -> None:
     options = ims._inference_options()
     assert options["impactseg_model"] == "fine-3d"
-    assert options["ensemble"] == 1
-    assert options["model"] == "fine-3d-e1"
+    assert options["ensemble"] == 5
+    assert options["model"] == "fine-3d-e5"
     assert options["preprocess"] == ims.PREPROCESS_VERSION
     assert options["weights_revision"] == ims.WEIGHTS_REVISION
 
@@ -53,7 +53,7 @@ def test_model_from_context(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_model_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("IMPACTSEG_MODEL", "fine-2.5d")
     assert ims._model_from_message() == "fine-2.5d"
-    assert ims._inference_options()["model"] == "fine-2.5d-e1"
+    assert ims._inference_options()["model"] == "fine-2.5d-e5"
 
 
 def test_coarse_alias() -> None:
@@ -136,4 +136,5 @@ def test_docker_runner_model_and_ensemble(monkeypatch: pytest.MonkeyPatch) -> No
     assert runner.model_value("nope") == "fine-3d"
     assert runner.ensemble_value(5, model="fine-3d") == 5
     assert runner.ensemble_value(5, model="coarse-3d") == 1
-    assert runner.ensemble_value(None, model="fine-3d") == 1
+    assert runner.ensemble_value(None, model="fine-3d") == 5
+    assert runner.ensemble_value(1, model="fine-3d") == 1

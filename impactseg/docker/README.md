@@ -23,15 +23,15 @@ HF_HOME=/var/lib/websub-workers/models/impactseg \
   --revision 21c630b7987c70fac1bd5dd4613f5b3bab56a3d8
 ```
 
-Default `ensemble=1` only needs one fold of the chosen fine app; `ensemble=5`
-needs all five folds under `fine-3d/` / `fine-2.5d/`.
+Default `ensemble=5` needs all five folds under `fine-3d/` / `fine-2.5d/`;
+`ensemble=1` only needs one fold of the chosen fine app.
 
 ## Manual smoke
 
 ```bash
 docker run --rm --gpus all \
   -e IMPACTSEG_MODEL=fine-3d \
-  -e IMPACTSEG_ENSEMBLE=1 \
+  -e IMPACTSEG_ENSEMBLE=5 \
   -e HF_HOME=/models \
   -v /var/lib/websub-workers/models/impactseg:/models \
   -v "$PWD/in:/data/input:ro" \
@@ -50,6 +50,6 @@ even when weights are already cached under `HF_HOME`.
 | Env | Meaning |
 |-----|---------|
 | `IMPACTSEG_MODEL` | `fine-3d` (default), `fine-2.5d`, `coarse-3d` (alias `coarse`) |
-| `IMPACTSEG_ENSEMBLE` | `1` (default) or `5` (`coarse-*` forced to 1) |
+| `IMPACTSEG_ENSEMBLE` | `5` (default) or `1` (`coarse-*` forced to 1) |
 | `IMPACTSEG_DEVICE` | `cuda` or `cpu` |
 | `HF_HOME` | Hugging Face home (default `/models`) |
