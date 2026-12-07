@@ -1,7 +1,8 @@
 # websub/tools (CPU)
 
 Shared conversion sidecar for Hub workers: DICOM → NIfTI, NIfTI labelmap →
-DICOM SEG, and landmarks CSV → DICOM SR. No GPU / no model weights.
+DICOM SEG, landmarks CSV → DICOM SR, and DICOM SEG → LiveSync meshes
+(`dicom-seg-to-mesh`). No GPU / no model weights.
 
 ## Build
 
@@ -58,7 +59,18 @@ docker run --rm \
   --algorithm-name Vox2SegLAM
 ```
 
+DICOM SEG → LiveSync `scene.json` + `blobs/sha256-*.bin`:
+
+```bash
+docker run --rm \
+  -v /path/to/seg_dicom:/data/input:ro \
+  -v /path/to/out:/data/output \
+  websub/tools:cpu \
+  dicom-seg-to-mesh
+```
+
 ## Used by
 
 - [`vox2seglam/`](../../vox2seglam/) — DICOM in / SEG + landmarks SR out around GPU inference
+- [`segmesh/`](../../segmesh/) — WebXR Image Display backend (SEG → LiveSync scene-update)
 - Intended for dental / other NIfTI-native workers later

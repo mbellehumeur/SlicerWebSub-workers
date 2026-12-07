@@ -1,7 +1,7 @@
 """Run shared ``websub/tools:cpu`` conversion sidecars.
 
-Workers call these helpers for DICOM ↔ NIfTI / DICOM-SEG / landmarks SR
-without baking conversion deps into product GPU images.
+Workers call these helpers for DICOM ↔ NIfTI / DICOM-SEG / landmarks SR /
+SEG → LiveSync mesh without baking conversion deps into product GPU images.
 """
 
 from __future__ import annotations
@@ -339,3 +339,63 @@ def run_landmarks_to_dicom_sr(
     if on_status:
         on_status(f"DICOM SR ready: {dest.name}")
     return dest.resolve()
+
+
+def run_dicom_seg_to_mesh(
+    input_dir: Path,
+    output_dir: Path,
+    *,
+    job_dir: Optional[Path] = None,
+    on_status: Optional[StatusFn] = None,
+    log_path: Optional[Path] = None,
+) -> Path:
+    """Convert DICOM SEG under ``input_dir`` to ``output_dir/scene.json`` + blobs.
+
+    Returns the path to ``scene.json``. Staging uses ``job_dir`` (default:
+    parent of ``output_dir``) for Docker mount trees.
+    """
+    tag = ensure_tools_image(on_status=on_status)
+    input_dir = Path(input_dir).resolve()
+    output_dir = Path(output_dir).resolve()
+    if job_dir is None:
+        job_dir = output_dir.parent
+    job_dir = Path(job_dir).resolve()
+    if not input_dir.is_dir():
+        raise FileNotFoundError(f"SEG input dir missing: {input_dir}")
+
+    docker_in = job_dir / "tools_in_segmesh"
+    docker_out = job_dir / "tools_out_segmesh"
+    _stage_tree(input_dir, docker_in)
+    if docker_out.exists():
+        shutil.rmtree(docker_out)
+    docker_out.mkdir(parents=True)
+
+    if on_status:
+        on_status("Converting SEG to meshes…")
+    _docker_run(
+        tag=tag,
+        docker_in=docker_in,
+        docker_out=docker_out,
+        args=["dicom-seg-to-mesh"],
+        log_path=Path(log_path) if log_path else job_dir / "docker_tools.log",
+        on_status=on_status,
+    )
+
+    produced = docker_out / "scene.json"
+    if not produced.is_file():
+        raise RuntimeError(
+            "tools dicom-seg-to-mesh produced no scene.json"
+        )
+    blobs_src = docker_out / "blobs"
+    if output_dir.exists():
+        shutil.rmtree(output_dir)
+    output_dir.mkdir(parents=True)
+    shutil.copy2(produced, output_dir / "scene.json")
+    if blobs_src.is_dir():
+        dest_blobs = output_dir / "blobs"
+        dest_blobs.mkdir(parents=True)
+        for path in sorted(blobs_src.glob("sha256-*.bin")):
+            shutil.copy2(path, dest_blobs / path.name)
+    if on_status:
+        on_status("Meshes ready: scene.json")
+    return (output_dir / "scene.json").resolve()

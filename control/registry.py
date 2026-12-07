@@ -22,6 +22,7 @@ ENTRYPOINTS: Dict[str, Optional[str]] = {
     "orchid": "orchid/orchid_websub.py",
     "flexray": "flexray/flexray_docker.py",
     "impactseg": "impactseg/impactseg_docker.py",
+    "segmesh": "segmesh/segmesh.py",
 }
 
 # Alternate scripts that still count as "this product" when scanning ps.

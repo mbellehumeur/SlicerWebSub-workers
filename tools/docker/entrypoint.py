@@ -5,6 +5,7 @@ Subcommands:
   dicom-to-nifti         /data/input (DICOM series) → /data/output/volume.nii.gz
   nifti-to-dicom-seg     labelmap NIfTI + reference DICOM → SEG
   landmarks-to-dicom-sr  landmarks.csv + reference DICOM → Comprehensive 3D SR
+  dicom-seg-to-mesh      DICOM SEG → /data/output/scene.json + blobs/sha256-*.bin
 
 Mounts:
   /data/input   — source files (read-only from host)
@@ -733,6 +734,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="Algorithm / series description prefix written into the SR",
     )
 
+    p_mesh = sub.add_parser(
+        "dicom-seg-to-mesh",
+        help="DICOM SEG → LiveSync scene.json + sha256 mesh blobs",
+    )
+    p_mesh.add_argument("--input", default="/data/input")
+    p_mesh.add_argument("--output-dir", default="/data/output")
+
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     try:
@@ -784,6 +792,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 Path(args.output_dir),
                 algorithm_name=args.algorithm_name,
             )
+            return 0
+        if args.command == "dicom-seg-to-mesh":
+            from seg_mesh_lib import convert_seg_dir_to_scene
+
+            input_dir = Path(args.input)
+            output_dir = Path(args.output_dir)
+            _log(f"dicom-seg-to-mesh input={input_dir} output={output_dir}")
+            scene = convert_seg_dir_to_scene(input_dir, output_dir)
+            n_mesh = sum(
+                1
+                for node in (scene.get("nodes") or {}).values()
+                if isinstance(node, dict) and node.get("type") == "mesh"
+            )
+            _log(f"wrote scene.json with {n_mesh} mesh(es)")
             return 0
         parser.error(f"unknown command {args.command!r}")
         return 2

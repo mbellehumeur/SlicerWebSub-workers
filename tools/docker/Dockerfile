@@ -1,5 +1,5 @@
 # Shared imaging conversion tools (CPU). Used as a sidecar by Hub workers
-# for DICOM ↔ NIfTI and NIfTI labelmap → DICOM SEG.
+# for DICOM ↔ NIfTI, NIfTI labelmap → DICOM SEG, and DICOM SEG → LiveSync meshes.
 #
 #   docker build -t websub/tools:cpu \
 #     -f tools/docker/Dockerfile tools/docker
@@ -28,10 +28,12 @@ RUN pip install --upgrade pip \
         "nibabel>=5.0" \
         "pydicom>=2.4" \
         "highdicom>=0.22" \
-        "SimpleITK>=2.3"
+        "SimpleITK>=2.3" \
+        "scikit-image>=0.22"
 
 WORKDIR /app
 COPY entrypoint.py /app/entrypoint.py
+COPY seg_mesh_lib.py /app/seg_mesh_lib.py
 
 RUN mkdir -p /data/input /data/output
 

@@ -1,0 +1,10 @@
+{
+  "id": "segmesh",
+  "product": "SEGMESH",
+  "title": "SEG → Mesh (WebXR)",
+  "location": "local - WebXR Image Display backend",
+  "summary": "Backend tool for WebXR Image Display: converts inbound DICOM Segmentation SOPs to RAS triangle meshes and publishes LiveSync scene-update (HubBlobs + Snapshot) on the job topic.",
+  "hubEvent": "dicom-send",
+  "enabled": true,
+  "localCapable": true
+}
