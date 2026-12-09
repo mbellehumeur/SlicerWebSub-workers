@@ -95,6 +95,85 @@ def _format_download_status_line(file_count: int, total_bytes: int) -> str:
     return f"Downloading study ({file_count} file(s))…"
 
 
+def _entry_url_is_directory_prefix(entry: Dict[str, Any]) -> bool:
+    """True for http(s) URLs that end with ``/`` (IDC series prefixes, etc.)."""
+    url = entry.get("url")
+    if not isinstance(url, str):
+        return False
+    stripped = url.strip()
+    if not stripped.startswith(("http://", "https://")):
+        return False
+    return stripped.endswith("/")
+
+
+def _entry_looks_like_seg(entry: Dict[str, Any]) -> bool:
+    """True if file metadata indicates a Segmentation instance."""
+    for key in ("modality", "Modality", "seriesModality"):
+        raw = entry.get(key)
+        if raw is not None and str(raw).strip().upper() == "SEG":
+            return True
+    for key in ("sopClassUID", "SOPClassUID"):
+        raw = entry.get(key)
+        if raw is not None and str(raw).strip() in SEG_SOP_CLASSES:
+            return True
+    for key in ("fileName", "name"):
+        raw = entry.get(key)
+        if not isinstance(raw, str) or not raw.strip():
+            continue
+        name = raw.strip().lower()
+        if ".seg." in name or name.endswith("seg.dcm") or "segmentation" in name:
+            return True
+    return False
+
+
+def _filter_seg_candidate_files(
+    files: List[Dict[str, Any]],
+) -> Tuple[List[Dict[str, Any]], str]:
+    """Pre-download filter for ImagingStudy-backed ``dicom-send``.
+
+    Returns ``(filtered_files, mode)`` where ``mode`` is one of:
+    ``filtered`` (SEG metadata matched), ``fallback`` (no SEG metadata —
+    keep non-prefix URLs), ``empty`` (nothing left to download).
+
+    Always drops http(s) URLs ending in ``/``.
+    """
+    usable = [
+        entry
+        for entry in files
+        if isinstance(entry, dict) and not _entry_url_is_directory_prefix(entry)
+    ]
+    if not files:
+        return [], "empty"
+    if not usable:
+        return [], "empty"
+
+    matched = [entry for entry in usable if _entry_looks_like_seg(entry)]
+    if matched:
+        return matched, "filtered"
+    # No SEG metadata on any entry — keep usable list; post-download SOP filter.
+    if any(_entry_looks_like_seg(e) for e in files):
+        # Had SEG hints only on prefix URLs that we dropped.
+        return [], "empty"
+    return usable, "fallback"
+
+
+def _apply_seg_file_filter(message: Dict[str, Any]) -> Tuple[int, str]:
+    """Mutate ``event.context.files`` in place. Returns ``(count, mode)``."""
+    event = message.get("event")
+    if not isinstance(event, dict):
+        return 0, "empty"
+    ctx = event.get("context")
+    if not isinstance(ctx, dict):
+        return 0, "empty"
+    raw_files = ctx.get("files")
+    if not isinstance(raw_files, list):
+        return 0, "empty"
+    files = [e for e in raw_files if isinstance(e, dict)]
+    filtered, mode = _filter_seg_candidate_files(files)
+    ctx["files"] = filtered
+    return len(filtered), mode
+
+
 def _publish_to_requester(
     ctx: ServiceProviderContext,
     message: Dict[str, Any],
@@ -119,6 +198,24 @@ def on_send_download_start(
     ctx: ServiceProviderContext, message: Dict[str, Any], hub_event: str
 ) -> None:
     if hub_event != "dicom-send":
+        return
+    count, mode = _apply_seg_file_filter(message)
+    LOGGER.info(
+        "SEGMESH: pre-download file filter mode=%s count=%d", mode, count
+    )
+    if mode == "empty" or count <= 0:
+        _publish_to_requester(
+            ctx,
+            message,
+            "ERROR: no SEG instances to download "
+            "(need modality=SEG / Segmentation SOP Class / usable object URLs)",
+            level="error",
+        )
+        return
+    if mode == "filtered":
+        _publish_to_requester(
+            ctx, message, f"Downloading {count} SEG instance(s)…"
+        )
         return
     file_count, total_bytes = _manifest_file_stats(message)
     _publish_to_requester(

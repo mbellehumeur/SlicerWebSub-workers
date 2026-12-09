@@ -8,6 +8,22 @@ client.
 This is **not** an Evidence Creator / inference product. It does not re-publish
 SEG via `dicom-send`.
 
+## WebXR → SEGMESH contract
+
+WebXR may `dicom-send` the **full ImagingStudy** instance list it already holds
+(all series). SEGMESH:
+
+1. **Pre-download:** keeps SEG candidates only when metadata is present
+   (`modality`/`Modality`/`seriesModality` = `SEG`, or Segmentation
+   `sopClassUID` / `SOPClassUID`, or filename heuristics). Drops http(s) URLs
+   that end with `/` (IDC directory prefixes → 404).
+2. **Post-download:** keeps SOP Class `1.2.840.10008.5.1.4.1.1.66.4` /
+   `…66.7` only, then meshes.
+
+Each `context.files[]` entry should use a **concrete object URL** that GETs
+DICOM bytes (200), plus `fileName`, optional `byteLength` / `mimeType`, and SEG
+metadata when known so CT volumes are not downloaded.
+
 ## Prerequisites
 
 Rebuild the shared tools image (adds `scikit-image` + `dicom-seg-to-mesh`):
@@ -35,14 +51,14 @@ python segmesh/segmesh.py --local
 
 ## Job flow
 
-1. Inbound `dicom-send` → download → keep Segmentation SOP Class
-   `1.2.840.10008.5.1.4.1.1.66.4` / `…66.7` only.
+1. Inbound `dicom-send` (full ImagingStudy OK) → pre-filter SEG candidates →
+   download → keep Segmentation SOP Class `…66.4` / `…66.7` only.
 2. `websub/tools:cpu` runs `dicom-seg-to-mesh` → `scene.json` + `blobs/sha256-*.bin`.
 3. Publish `scene-update` HubBlobs (binary), then Snapshot (JSON scene graph).
 4. Status ends with `Job complete` (and a compact `RESULT: {"meshes":N}` line).
 
-Consumer: WebXR Hub client on the **same topic** after a SEG `dicom-send`
-(implemented in SlicerWebSub-js; not in this repo).
+Consumer: WebXR Hub client on the **same topic** (implemented in
+SlicerWebSub-js; not in this repo).
 
 ## Manual tools smoke
 

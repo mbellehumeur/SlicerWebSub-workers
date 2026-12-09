@@ -12,12 +12,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS_DOCKER = ROOT / "tools" / "docker"
 RUNTIME = ROOT / "runtime"
-for path in (str(TOOLS_DOCKER), str(RUNTIME), str(ROOT)):
+SEGMESH_DIR = ROOT / "segmesh"
+for path in (str(TOOLS_DOCKER), str(RUNTIME), str(SEGMESH_DIR), str(ROOT)):
     if path not in sys.path:
         sys.path.insert(0, path)
 
 import livesync_publish as ls  # noqa: E402
 import seg_mesh_lib as mesh  # noqa: E402
+import segmesh as sm  # noqa: E402
 
 
 def test_hash_blob_and_bin_filename() -> None:
@@ -175,3 +177,113 @@ def test_cielab_and_palette() -> None:
     c8 = mesh.palette_color(8)
     assert c0 == mesh.palette_color(0)
     assert len(c8) == 3
+
+
+def test_filter_seg_by_modality() -> None:
+    files = [
+        {"fileName": "ct.dcm", "modality": "CT", "url": "https://ex/a.dcm"},
+        {"fileName": "seg.dcm", "modality": "SEG", "url": "https://ex/b.dcm"},
+        {"fileName": "mr.dcm", "Modality": "MR", "url": "https://ex/c.dcm"},
+    ]
+    out, mode = sm._filter_seg_candidate_files(files)
+    assert mode == "filtered"
+    assert len(out) == 1
+    assert out[0]["modality"] == "SEG"
+
+
+def test_filter_seg_by_sop_class() -> None:
+    files = [
+        {
+            "fileName": "x.dcm",
+            "sopClassUID": "1.2.840.10008.5.1.4.1.1.2",
+            "url": "https://ex/ct.dcm",
+        },
+        {
+            "fileName": "y.dcm",
+            "SOPClassUID": sm.SEG_SOP_CLASSES[0],
+            "url": "https://ex/seg.dcm",
+        },
+    ]
+    out, mode = sm._filter_seg_candidate_files(files)
+    assert mode == "filtered"
+    assert out[0]["SOPClassUID"] == sm.SEG_SOP_CLASSES[0]
+
+
+def test_filter_seg_by_filename_heuristic() -> None:
+    files = [
+        {"fileName": "series.dcm", "url": "https://ex/a.dcm"},
+        {"name": "liver.seg.dcm", "url": "https://ex/b.dcm"},
+        {"fileName": "segmentation_out.dcm", "url": "https://ex/c.dcm"},
+    ]
+    out, mode = sm._filter_seg_candidate_files(files)
+    assert mode == "filtered"
+    assert len(out) == 2
+
+
+def test_filter_drops_trailing_slash_urls() -> None:
+    files = [
+        {
+            "fileName": "prefix",
+            "modality": "SEG",
+            "url": "https://idc-open-data.s3.amazonaws.com/abc/",
+        },
+        {
+            "fileName": "ok.dcm",
+            "modality": "SEG",
+            "url": "https://idc-open-data.s3.amazonaws.com/abc/inst.dcm",
+        },
+    ]
+    out, mode = sm._filter_seg_candidate_files(files)
+    assert mode == "filtered"
+    assert len(out) == 1
+    assert out[0]["fileName"] == "ok.dcm"
+
+
+def test_filter_fallback_when_no_seg_metadata() -> None:
+    files = [
+        {"fileName": "a.dcm", "url": "https://ex/a.dcm"},
+        {"fileName": "b.dcm", "url": "https://ex/b.dcm"},
+        {"fileName": "bad", "url": "https://ex/prefix/"},
+    ]
+    out, mode = sm._filter_seg_candidate_files(files)
+    assert mode == "fallback"
+    assert len(out) == 2
+    assert all(not e["url"].endswith("/") for e in out)
+
+
+def test_filter_empty_when_only_prefix_urls() -> None:
+    files = [
+        {
+            "modality": "SEG",
+            "url": "https://idc-open-data.s3.amazonaws.com/uuid/",
+        },
+    ]
+    out, mode = sm._filter_seg_candidate_files(files)
+    assert mode == "empty"
+    assert out == []
+
+
+def test_apply_seg_file_filter_mutates_message() -> None:
+    message = {
+        "event": {
+            "hub.topic": "USER-1",
+            "hub.event": "dicom-send",
+            "context": {
+                "files": [
+                    {"fileName": "ct.dcm", "modality": "CT", "url": "https://ex/ct.dcm"},
+                    {
+                        "fileName": "seg.dcm",
+                        "modality": "SEG",
+                        "url": "https://ex/seg.dcm",
+                    },
+                ]
+            },
+        },
+        "subscriber.name": "WEBXR-1",
+    }
+    count, mode = sm._apply_seg_file_filter(message)
+    assert mode == "filtered"
+    assert count == 1
+    files = message["event"]["context"]["files"]
+    assert len(files) == 1
+    assert files[0]["modality"] == "SEG"
