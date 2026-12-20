@@ -1,0 +1,17 @@
+{
+  "id": "fennecseg",
+  "product": "FENNECSEG",
+  "title": "FennecSeg",
+  "location": "local - Hub worker",
+  "summary": "Compact CT segmentation models — tick one or more structure groups (abdomen, lungs, vessels, spine, ribs, bones, muscles, organs, limbs). Research use only.",
+  "websiteUrl": "https://pycadd.github.io/FennecSeg/",
+  "githubUrl": "https://github.com/pycadd/FennecSeg",
+  "license": "Apache-2.0",
+  "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+  "licenseRestriction": "Research use only; not a medical device",
+  "cite": "Mokhtari, Mohammed El Amine; Mokhtari, Nour Islam (2026). FennecSeg: Compact CT Segmentation Models that Match TotalSegmentator at a Fraction of the Compute. arXiv:2611.38223",
+  "citeUrl": "https://arxiv.org/abs/2611.38223",
+  "hubEvent": "dicom-send",
+  "enabled": true,
+  "localCapable": true
+}
