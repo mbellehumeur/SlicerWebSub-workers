@@ -95,48 +95,53 @@ def palette_color(index: int) -> Tuple[float, float, float]:
     return _PALETTE[int(index) % len(_PALETTE)]
 
 
-def _ijk_to_ras_matrix(
-    spacing: Sequence[float],
+def _affine_array_to_lps(
+    spacing_zyx: Sequence[float],
     origin_lps: Sequence[float],
-    direction_lps: np.ndarray,
+    direction_lps_zyx: np.ndarray,
 ) -> np.ndarray:
-    """4x4 IJK→RAS from LPS geometry (DICOM / SimpleITK convention).
+    """4x4 array-index → LPS affine.
 
-    RAS = diag(-1,-1,1) @ LPS.
+    Array axes are ``(slice/z, row/y, column/x)``. ``spacing_zyx`` and the
+    columns of ``direction_lps_zyx`` follow that same order (highdicom Volume
+    convention), not SimpleITK ``(x, y, z)``.
     """
-    spacing_arr = np.asarray(spacing, dtype=np.float64).reshape(3)
+    spacing_arr = np.asarray(spacing_zyx, dtype=np.float64).reshape(3)
     origin = np.asarray(origin_lps, dtype=np.float64).reshape(3)
-    direction = np.asarray(direction_lps, dtype=np.float64).reshape(3, 3)
-    # Column i of direction * spacing_i maps voxel step to LPS mm
+    direction = np.asarray(direction_lps_zyx, dtype=np.float64).reshape(3, 3)
+    # Column i of direction * spacing_i maps a unit step on array axis i to LPS mm
     lps_from_ijk = direction * spacing_arr.reshape(1, 3)
-    flip = np.diag([-1.0, -1.0, 1.0])
-    ras_from_ijk = flip @ lps_from_ijk
-    origin_ras = flip @ origin
     mat = np.eye(4, dtype=np.float64)
-    mat[:3, :3] = ras_from_ijk
-    mat[:3, 3] = origin_ras
+    mat[:3, :3] = lps_from_ijk
+    mat[:3, 3] = origin
     return mat
 
 
-def _apply_ras(mat: np.ndarray, verts_ijk: np.ndarray) -> np.ndarray:
-    ones = np.ones((verts_ijk.shape[0], 1), dtype=np.float64)
-    homo = np.concatenate([verts_ijk.astype(np.float64), ones], axis=1)
+def _lps_affine_to_ras(affine_lps: np.ndarray) -> np.ndarray:
+    """Convert array-index → LPS affine to array-index → RAS (diag(-1,-1,1))."""
+    flip = np.diag([-1.0, -1.0, 1.0, 1.0])
+    return flip @ np.asarray(affine_lps, dtype=np.float64).reshape(4, 4)
+
+
+def _apply_affine(mat: np.ndarray, verts: np.ndarray) -> np.ndarray:
+    ones = np.ones((verts.shape[0], 1), dtype=np.float64)
+    homo = np.concatenate([verts.astype(np.float64), ones], axis=1)
     return (homo @ mat.T)[:, :3]
 
 
 def labelmap_to_scene(
     labelmap: np.ndarray,
     *,
-    spacing: Sequence[float],
-    origin_lps: Sequence[float],
-    direction_lps: np.ndarray,
+    affine_lps: np.ndarray,
     label_meta: Optional[Dict[int, Dict[str, Any]]] = None,
     blobs_dir: Path,
 ) -> Dict[str, Any]:
     """Marching-cubes each positive label; write blobs; return scene document.
 
-    ``labelmap`` is a 3D integer array in the same IJK order as the geometry
-    (axis 0 = z/k, 1 = y/j, 2 = x/i) — SimpleITK ``GetArrayFromImage`` order.
+    ``labelmap`` is a 3D integer array in array-index order
+    ``(slice/z, row/y, column/x)``. ``affine_lps`` maps those indices to LPS mm
+    (highdicom ``Volume.affine``). Marching-cubes vertices stay in native
+    array-index order; points are published in RAS.
     """
     from skimage import measure
 
@@ -145,7 +150,7 @@ def labelmap_to_scene(
 
     blobs_dir = Path(blobs_dir)
     blobs_dir.mkdir(parents=True, exist_ok=True)
-    mat = _ijk_to_ras_matrix(spacing, origin_lps, direction_lps)
+    mat = _lps_affine_to_ras(affine_lps)
     label_meta = label_meta or {}
 
     labels = sorted(int(v) for v in np.unique(labelmap) if int(v) > 0)
@@ -169,11 +174,8 @@ def labelmap_to_scene(
         if verts.size == 0 or faces.size == 0:
             continue
 
-        # marching_cubes returns (z,y,x); map to (i,j,k)=(x,y,z) for IJK matrix
-        verts_ijk = np.column_stack(
-            [verts[:, 2], verts[:, 1], verts[:, 0]]
-        )
-        points_ras = _apply_ras(mat, verts_ijk).astype("<f4", copy=False)
+        # Keep native (z,y,x) indices; affine columns match those axes.
+        points_ras = _apply_affine(mat, verts).astype("<f4", copy=False)
         tris = np.ascontiguousarray(faces, dtype="<u4")
 
         points_raw = points_ras.tobytes(order="C")
@@ -262,8 +264,8 @@ def _seg_files_under(input_dir: Path) -> List[Path]:
 
 def decode_seg_to_labelmap(
     seg_path: Path,
-) -> Tuple[np.ndarray, Tuple[float, float, float], Tuple[float, float, float], np.ndarray, Dict[int, Dict[str, Any]]]:
-    """Decode a DICOM SEG to a 3D labelmap + LPS geometry + per-label meta.
+) -> Tuple[np.ndarray, np.ndarray, Dict[int, Dict[str, Any]]]:
+    """Decode a DICOM SEG to a 3D labelmap + array-index→LPS affine + label meta.
 
     Uses highdicom ``get_volume(combine_segments=True)`` when the SEG is a
     regular volume; falls back to ``iter_segments`` + functional-group geometry.
@@ -308,12 +310,9 @@ def decode_seg_to_labelmap(
             arr = arr[..., 0]
         if arr.ndim != 3:
             raise RuntimeError(f"unexpected volume ndim {arr.ndim}")
-        spacing = tuple(float(x) for x in vol.spacing)
-        origin = tuple(float(x) for x in vol.position)
-        direction = np.asarray(vol.direction, dtype=np.float64).reshape(3, 3)
-        # highdicom Volume array is typically (z, y, x); spacing is (x, y, z)
-        # SimpleITK convention matches that pairing for our IJK→RAS helper.
-        return arr.astype(np.int32, copy=False), spacing, origin, direction, label_meta
+        # highdicom Volume.affine maps (slice, row, column) indices → LPS.
+        affine = np.asarray(vol.affine, dtype=np.float64).reshape(4, 4)
+        return arr.astype(np.int32, copy=False), affine, label_meta
     except Exception:
         pass
 
@@ -340,16 +339,18 @@ def decode_seg_to_labelmap(
             continue
         labelmap[vol_arr] = num
 
-    spacing, origin, direction = _geometry_from_seg_dataset(ds, shape)
-    return labelmap, spacing, origin, direction, label_meta
+    affine = _affine_from_seg_dataset(ds, shape)
+    return labelmap, affine, label_meta
 
 
-def _geometry_from_seg_dataset(
-    ds: Any, shape: Tuple[int, ...]
-) -> Tuple[Tuple[float, float, float], Tuple[float, float, float], np.ndarray]:
-    """Best-effort LPS spacing/origin/direction from SEG functional groups."""
-    spacing = (1.0, 1.0, 1.0)
+def _affine_from_seg_dataset(ds: Any, shape: Tuple[int, ...]) -> np.ndarray:
+    """Best-effort array-index → LPS affine from SEG functional groups.
+
+    Array axes are ``(frames/slice, rows, columns)``. Direction columns and
+    spacing follow that order (not SimpleITK ``(x, y, z)``).
+    """
     origin = (0.0, 0.0, 0.0)
+    # Columns: slice-axis, row-axis, column-axis in LPS.
     direction = np.eye(3, dtype=np.float64)
 
     def _pixel_spacing(seq: Any) -> Optional[Tuple[float, float]]:
@@ -365,9 +366,8 @@ def _geometry_from_seg_dataset(
             row = np.array([float(iop[0]), float(iop[1]), float(iop[2])])
             col = np.array([float(iop[3]), float(iop[4]), float(iop[5])])
             normal = np.cross(row, col)
-            # SimpleITK direction columns are direction cosines of axes
-            mat = np.column_stack([row, col, normal])
-            return mat
+            # Array-axis columns: (slice/normal, row, column)
+            return np.column_stack([normal, row, col])
         except Exception:
             return None
 
@@ -400,21 +400,28 @@ def _geometry_from_seg_dataset(
     if per_frame and len(per_frame) >= 2:
         p0 = _position(per_frame[0])
         p1 = _position(per_frame[1])
+        orient = _orientation(per_frame[0])
+        if orient is not None:
+            direction = orient
         if p0 is not None and p1 is not None:
             origin = p0
-            delta = np.linalg.norm(np.array(p1) - np.array(p0))
+            delta_vec = np.asarray(p1, dtype=np.float64) - np.asarray(
+                p0, dtype=np.float64
+            )
+            delta = float(np.linalg.norm(delta_vec))
             if delta > 1e-6:
-                slice_sp = float(delta)
-        if _orientation(per_frame[0]) is not None:
-            direction = _orientation(per_frame[0])  # type: ignore[assignment]
+                slice_sp = delta
+                # Prefer measured through-plane direction over IOP cross-product.
+                direction = direction.copy()
+                direction[:, 0] = delta_vec / delta
         ps = _pixel_spacing(per_frame[0])
         if ps:
             row_sp, col_sp = ps
 
-    # Array is (frames/z, rows/y, cols/x); SimpleITK spacing is (x, y, z)
-    spacing = (float(col_sp), float(row_sp), float(slice_sp))
+    # Array-axis spacing: (slice, row, column)
+    spacing_zyx = (float(slice_sp), float(row_sp), float(col_sp))
     del shape
-    return spacing, origin, direction
+    return _affine_array_to_lps(spacing_zyx, origin, direction)
 
 
 def convert_seg_dir_to_scene(input_dir: Path, output_dir: Path) -> Dict[str, Any]:
@@ -431,21 +438,20 @@ def convert_seg_dir_to_scene(input_dir: Path, output_dir: Path) -> Dict[str, Any
 
     # Merge multiple SEG files into one labelmap when possible (offset labels).
     combined: Optional[np.ndarray] = None
-    spacing = origin = None
-    direction = None
+    affine: Optional[np.ndarray] = None
     label_meta: Dict[int, Dict[str, Any]] = {}
     label_offset = 0
 
     for seg_path in segs:
-        lm, sp, org, direc, meta = decode_seg_to_labelmap(seg_path)
+        lm, aff, meta = decode_seg_to_labelmap(seg_path)
         if combined is None:
             combined = np.zeros_like(lm, dtype=np.int32)
-            spacing, origin, direction = sp, org, direc
+            affine = aff
         if lm.shape != combined.shape:
             # Use first SEG only if shapes diverge
             if int(np.max(combined)) == 0:
                 combined = lm.astype(np.int32, copy=False)
-                spacing, origin, direction = sp, org, direc
+                affine = aff
                 label_meta = dict(meta)
                 label_offset = int(np.max(combined)) if np.any(combined) else 0
             continue
@@ -462,15 +468,12 @@ def convert_seg_dir_to_scene(input_dir: Path, output_dir: Path) -> Dict[str, Any
             label_meta[new_lab] = info
         label_offset = max(label_offset, int(np.max(combined)))
 
-    assert combined is not None and spacing is not None and origin is not None
-    assert direction is not None
+    assert combined is not None and affine is not None
 
     blobs_dir = output_dir / "blobs"
     scene = labelmap_to_scene(
         combined,
-        spacing=spacing,
-        origin_lps=origin,
-        direction_lps=direction,
+        affine_lps=affine,
         label_meta=label_meta,
         blobs_dir=blobs_dir,
     )

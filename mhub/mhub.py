@@ -346,12 +346,9 @@ def _publish_files_sync(
 ) -> None:
     for path in files:
         if publish_as == "dicom-send":
+            # SEG (and other DICOM) results fan out to all Image Display actors.
             future = asyncio.run_coroutine_threadsafe(
-                ctx.publish_dicom_send(
-                    topic,
-                    str(path),
-                    target_subscriber_name=target_subscriber_name,
-                ),
+                ctx.publish_seg_dicom_send(topic, str(path)),
                 ctx.loop,
             )
         elif publish_as == "nifti-send":

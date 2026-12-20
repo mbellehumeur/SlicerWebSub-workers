@@ -332,17 +332,15 @@ def _publish_result_dicom_sync(
     *,
     target_subscriber_name: Optional[str] = None,
 ) -> None:
+    # SEG results fan out to all Image Display (ID) actors; ignore requester pin.
+    del target_subscriber_name
     future = asyncio.run_coroutine_threadsafe(
-        ctx.publish_dicom_send(
-            topic,
-            str(result_path),
-            target_subscriber_name=target_subscriber_name,
-        ),
+        ctx.publish_seg_dicom_send(topic, str(result_path)),
         ctx.loop,
     )
     http_status = future.result(timeout=300.0)
     LOGGER.info(
-        "IMPACTSEG: published dicom-send %s HTTP %s",
+        "IMPACTSEG: published dicom-send %s (target.actor=ID) HTTP %s",
         result_path.name,
         http_status,
     )

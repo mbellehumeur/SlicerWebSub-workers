@@ -122,6 +122,7 @@ from hub_client import (  # noqa: E402
     request_context,
 )
 from provider_runtime import (  # noqa: E402
+    TARGET_ACTOR_IMAGE_DISPLAY,
     build_dicom_send_publish_message,
     build_nifti_send_publish_message,
     build_status_update_publish_message,
@@ -342,17 +343,31 @@ class ServiceProviderContext:
         file_path: str,
         *,
         target_subscriber_name: Optional[str] = None,
+        target_actor: Optional[str] = None,
     ) -> Optional[int]:
         hub_message = build_dicom_send_publish_message(
             topic,
             file_path,
             target_subscriber_name=target_subscriber_name,
+            target_actor=target_actor,
         )
         job_stats.add_bytes_out_for_product(
             self.config.product_name,
             job_stats.bytes_out_from_publish_message(hub_message),
         )
         return await self.client.publish(hub_message)
+
+    async def publish_seg_dicom_send(
+        self,
+        topic: str,
+        file_path: str,
+    ) -> Optional[int]:
+        """Publish SEG ``dicom-send`` to all Image Display (``ID``) actors."""
+        return await self.publish_dicom_send(
+            topic,
+            file_path,
+            target_actor=TARGET_ACTOR_IMAGE_DISPLAY,
+        )
 
     async def publish_nifti_send(
         self,

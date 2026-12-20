@@ -26,7 +26,8 @@ metadata when known so CT volumes are not downloaded.
 
 ## Prerequisites
 
-Rebuild the shared tools image (adds `scikit-image` + `dicom-seg-to-mesh`):
+Rebuild the shared tools image after mesh-geometry changes (copies
+`tools/docker/seg_mesh_lib.py` into `websub/tools:cpu`):
 
 ```bash
 docker build -t websub/tools:cpu \

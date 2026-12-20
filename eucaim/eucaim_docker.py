@@ -329,20 +329,20 @@ def _publish_files_sync(
     *,
     target_subscriber_name: Optional[str] = None,
 ) -> None:
+    del target_subscriber_name  # SEG fan-out uses target.actor=ID
     for path in files:
         if publish_as != "dicom-send":
             raise ValueError(f"unsupported publish_as: {publish_as!r}")
         future = asyncio.run_coroutine_threadsafe(
-            ctx.publish_dicom_send(
-                topic,
-                str(path),
-                target_subscriber_name=target_subscriber_name,
-            ),
+            ctx.publish_seg_dicom_send(topic, str(path)),
             ctx.loop,
         )
         http_status = future.result(timeout=300.0)
         LOGGER.info(
-            "EUCAIM: published %s %s HTTP %s", publish_as, path.name, http_status
+            "EUCAIM: published %s %s (target.actor=ID) HTTP %s",
+            publish_as,
+            path.name,
+            http_status,
         )
 
 

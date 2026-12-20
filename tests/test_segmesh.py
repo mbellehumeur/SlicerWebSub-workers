@@ -39,11 +39,12 @@ def test_labelmap_to_scene_dtypes_and_nodes(tmp_path: Path) -> None:
     labelmap[4:12, 4:12, 4:12] = 1
     labelmap[6:10, 6:10, 6:10] = 2
     blobs_dir = tmp_path / "blobs"
+    affine_lps = mesh._affine_array_to_lps(
+        (1.0, 1.0, 1.0), (0.0, 0.0, 0.0), np.eye(3)
+    )
     scene = mesh.labelmap_to_scene(
         labelmap,
-        spacing=(1.0, 1.0, 1.0),
-        origin_lps=(0.0, 0.0, 0.0),
-        direction_lps=np.eye(3),
+        affine_lps=affine_lps,
         label_meta={
             1: {"name": "CubeA", "color": (1.0, 0.0, 0.0)},
             2: {"name": "CubeB", "color": (0.0, 1.0, 0.0)},
@@ -73,6 +74,43 @@ def test_labelmap_to_scene_dtypes_and_nodes(tmp_path: Path) -> None:
         assert tris.size == mnode["triangleCount"] * 3
         assert mesh.hash_blob(points_path.read_bytes()) == mnode["points"]
         assert mesh.hash_blob(tris_path.read_bytes()) == mnode["triangles"]
+
+
+def test_labelmap_to_scene_anisotropic_extents(tmp_path: Path) -> None:
+    """Array-axis spacing must map through-plane extent correctly (no pancake)."""
+    pytest.importorskip("skimage")
+    # shape (Nz, Ny, Nx); fill a slab spanning many slices
+    nz, ny, nx = 40, 20, 20
+    labelmap = np.zeros((nz, ny, nx), dtype=np.int32)
+    labelmap[2:38, 4:16, 4:16] = 1
+    # highdicom-style spacing: (slice, row, column) = (5.0, 0.7, 0.7)
+    slice_sp, row_sp, col_sp = 5.0, 0.7, 0.7
+    affine_lps = mesh._affine_array_to_lps(
+        (slice_sp, row_sp, col_sp), (0.0, 0.0, 0.0), np.eye(3)
+    )
+    blobs_dir = tmp_path / "blobs"
+    scene = mesh.labelmap_to_scene(
+        labelmap,
+        affine_lps=affine_lps,
+        label_meta={1: {"name": "Slab", "color": (1.0, 0.0, 0.0)}},
+        blobs_dir=blobs_dir,
+    )
+    mnode = next(n for n in scene["nodes"].values() if n.get("type") == "mesh")
+    pts = np.frombuffer(
+        (blobs_dir / mesh.blob_bin_filename(mnode["points"])).read_bytes(),
+        dtype="<f4",
+    ).reshape(-1, 3)
+    extents = pts.max(axis=0) - pts.min(axis=0)
+    # Identity LPS direction + spacing (slice,row,col): array-z → LPS/RAS X.
+    # Filled indices z≈2..37 (span ~36), y/x≈4..15 (span ~12).
+    # Correct: RAS extents ≈ (36*5, 12*0.7, 12*0.7) ≈ (180, 8.4, 8.4).
+    # Old bug remapped verts then treated spacing as (x,y,z) → ~ (60, 8.4, 25).
+    assert extents[0] > 30.0 * slice_sp * 0.85
+    assert extents[0] < 40.0 * slice_sp
+    assert extents[1] < 20.0 * row_sp
+    assert extents[2] < 20.0 * col_sp
+    assert float(extents.max()) > 100.0
+    assert float(extents.min()) < 50.0
 
 
 def test_build_hub_blobs_scene_update_shape() -> None:

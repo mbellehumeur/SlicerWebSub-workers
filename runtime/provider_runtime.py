@@ -873,11 +873,16 @@ def record_nifti_send_received(topic: str, byte_length: int) -> Dict[str, Any]:
     return entry
 
 
+# Image Display clients (EC dialog, WebXR, …) subscribe as actor ``ID``.
+TARGET_ACTOR_IMAGE_DISPLAY = "ID"
+
+
 def build_dicom_send_publish_message(
     topic: str,
     file_path: str,
     *,
     target_subscriber_name: Optional[str] = None,
+    target_actor: Optional[str] = None,
 ) -> Dict[str, Any]:
     path = os.path.normpath(file_path)
     if not os.path.isfile(path):
@@ -906,11 +911,26 @@ def build_dicom_send_publish_message(
         },
     }
     target = str(target_subscriber_name or "").strip()
+    actor = str(target_actor or "").strip()
     if target:
-        # Address only the requesting client so peer workers on the same
-        # topic do not ingest this publish as a new inbound job.
+        # Subscriber pin wins; Hub ignores target.actor when subscriber is set.
         message["target.subscriber.name"] = target
+    elif actor:
+        # Fan out to all Image Display (or other) actors on the topic.
+        message["target.actor"] = actor
     return message
+
+
+def build_seg_dicom_send_publish_message(
+    topic: str,
+    file_path: str,
+) -> Dict[str, Any]:
+    """SEG result ``dicom-send`` for all Image Display actors on ``topic``."""
+    return build_dicom_send_publish_message(
+        topic,
+        file_path,
+        target_actor=TARGET_ACTOR_IMAGE_DISPLAY,
+    )
 
 
 def build_nifti_send_publish_message(
@@ -984,6 +1004,7 @@ def publish_dicom_send_file(
     file_path: str,
     *,
     target_subscriber_name: Optional[str] = None,
+    target_actor: Optional[str] = None,
 ) -> bool:
     """Schedule dicom-send publish on the service provider's hub connection thread."""
     key = (product_name or "").strip()
@@ -1001,6 +1022,7 @@ def publish_dicom_send_file(
             topic,
             file_path,
             target_subscriber_name=target_subscriber_name,
+            target_actor=target_actor,
         )
     except Exception as exc:
         LOGGER.exception("publish_dicom_send_file build failed: %s", exc)
@@ -1017,6 +1039,20 @@ def publish_dicom_send_file(
 
     connection.schedule_publish(message)
     return True
+
+
+def publish_seg_dicom_send_file(
+    product_name: str,
+    topic: str,
+    file_path: str,
+) -> bool:
+    """Publish SEG dicom-send to all Image Display (``ID``) actors on ``topic``."""
+    return publish_dicom_send_file(
+        product_name,
+        topic,
+        file_path,
+        target_actor=TARGET_ACTOR_IMAGE_DISPLAY,
+    )
 
 
 def publish_nifti_send_file(

@@ -60,7 +60,7 @@ from provider_runtime import (
     extract_all_dicom_send_files_to_dir,
     extract_all_nifti_send_files_to_dir,
     get_active_service_provider_products,
-    publish_dicom_send_file,
+    publish_seg_dicom_send_file,
     publish_status_update,
     record_dicom_send_received,
     record_nifti_send_received,
@@ -652,11 +652,10 @@ def _run_segmentation_job_body(
             output_file,
         )
         _status_log("Publishing dicom-send result…")
-        published = publish_dicom_send_file(
+        published = publish_seg_dicom_send_file(
             product_name,
             topic,
             str(output_file),
-            target_subscriber_name=(target_subscriber or "").strip() or None,
         )
         if published:
             _debug_log(

@@ -75,11 +75,17 @@ discovers and chooses independently (no hub-side arbiter).
 5. On Send: set **both** `target.product.name` and `target.subscriber.name`.
 6. Remember last `subscriber.name` per product in local prefs; reuse only if
    still present and online on the next sweep.
-7. Progress/results already target the requester’s `subscriber.name` — unchanged.
+7. **status-update** progress lines still target the requester’s
+   `subscriber.name`. **SEG result `dicom-send`** is different: workers publish
+   with `target.actor=ID` (no subscriber pin) so all Image Display actors on
+   the topic receive the SEG (EC dialog is an ID client). Peer workers ignore
+   inbound `dicom-send` from `subscriber.actor=EC`, so topic-wide SEG publish
+   does not re-trigger GPU jobs.
 
-Product-only sends (no `target.subscriber.name`) still fan out to every
-instance — unsafe with multi-server. EC must always pin once multi-instance
-is live; enable `WEBSUB_REQUIRE_INSTANCE_TARGET` on workers as a backstop.
+Product-only **inbound** sends (no `target.subscriber.name`) still fan out to
+every instance — unsafe with multi-server. EC must always pin once
+multi-instance is live; enable `WEBSUB_REQUIRE_INSTANCE_TARGET` on workers as
+a backstop.
 
 ## Control panel
 
