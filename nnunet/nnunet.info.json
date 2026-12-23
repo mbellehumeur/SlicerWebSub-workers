@@ -1,0 +1,17 @@
+{
+  "id": "nnunet",
+  "product": "NNUNET",
+  "title": "nnU-Net",
+  "location": "local - Hub worker",
+  "summary": "Official nnU-Net Model Hub — tick one or more single-channel pretrained models. Research use only; weights licenses vary by model.",
+  "websiteUrl": "https://github.com/MIC-DKFZ/nnUNet",
+  "githubUrl": "https://github.com/MIC-DKFZ/nnUNet",
+  "license": "Apache-2.0",
+  "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+  "licenseRestriction": "Research use only; not a medical device. Per-model weight licenses vary (see catalog weightsLicense).",
+  "cite": "Isensee, F., Jaeger, P. F., Kohl, S. A., Petersen, J., & Maier-Hein, K. H. (2021). nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation. Nature Methods, 18(2), 203-211.",
+  "citeUrl": "https://doi.org/10.1038/s41592-020-01008-z",
+  "hubEvent": "dicom-send",
+  "enabled": true,
+  "localCapable": true
+}

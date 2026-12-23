@@ -196,6 +196,20 @@ Default `ensemble=5` needs all five folds of the chosen fine app; `ensemble=1`
 only needs one fold. See [`impactseg/docker/README.md`](../impactseg/docker/README.md)
 and [`impactseg/README.md`](../impactseg/README.md).
 
+### nnU-Net Model Hub (optional)
+
+```bash
+docker build -t websub/nnunet:cu128 \
+  -f nnunet/docker/Dockerfile nnunet/docker
+mkdir -p /var/lib/websub-workers/models/nnunet
+```
+
+Weights download on first use into `/var/lib/websub-workers/models/nnunet`
+(`nnUNet_hub_cache`). v1 catalog is the 66 single-channel official hub models
+in [`nnunet/models.json`](../nnunet/models.json). See
+[`nnunet/docker/README.md`](../nnunet/docker/README.md) and
+[`nnunet/README.md`](../nnunet/README.md).
+
 ## 4. Smoke checks (no large mHub / EUCAIM builds)
 
 ```bash

@@ -1,0 +1,6042 @@
+{
+  "version": 1,
+  "source": "https://github.com/MIC-DKFZ/nnUNet",
+  "hubIndex": "MIC-DKFZ/nnUNet_hub",
+  "hubIndexGenerated": "2026-12-20T09:21:39+00:00",
+  "nnunetv2": "2.9.0",
+  "models": [
+    {
+      "id": "acdc",
+      "name": "acdc",
+      "label": "acdc",
+      "description": "Short-axis cine MRI of the ACDC challenge (MICCAI 2017, University Hospital of Dijon) with segmentation of the right ventricle cavity, the left ventricle myocardium and the left ventricle cavity.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRI",
+      "category": "Segmentation",
+      "segments": [
+        "right ventricle cavity",
+        "left ventricle myocardium",
+        "left ventricle cavity"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "right ventricle cavity",
+          "key": "RV"
+        },
+        {
+          "index": 2,
+          "name": "left ventricle myocardium",
+          "key": "MLV"
+        },
+        {
+          "index": 3,
+          "name": "left ventricle cavity",
+          "key": "LVC"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-NC-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_acdc",
+      "revision": "afeaf6fc5ad480f5e14ef0c5bf53705f804f7644",
+      "nnunetDataset": "Dataset027_ACDC",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "adrenal-acc-ki67",
+      "name": "adrenal-acc-ki67",
+      "label": "adrenal acc ki67",
+      "description": "Contrast-enhanced abdominal CT of patients with pathologically proven adrenocortical carcinoma (MD Anderson Cancer Center) from the TCIA Adrenal-ACC-Ki67-Seg collection, with segmentation of the adrenal tumor (one lesion per scan).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "adrenocortical carcinoma"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "adrenocortical carcinoma",
+          "key": "lesion"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "CC-BY-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_adrenal-acc-ki67",
+      "revision": "04b83e3af6b5a7e3803e0d40ec0fa0be5d7307ca",
+      "nnunetDataset": "Dataset138_Adrenal-ACC-Ki67-Seg",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "aeropath",
+      "name": "aeropath",
+      "label": "aeropath",
+      "description": "Chest CT of 27 patients with airway-affecting pathologies (emphysema to large tumors) from the AeroPath benchmark, with labels for the lungs and the airway tree (trachea and bronchi).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "lungs",
+        "airways (trachea and bronchi)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "lungs",
+          "key": "lungs"
+        },
+        {
+          "index": 2,
+          "name": "airways (trachea and bronchi)",
+          "key": "ariways"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "CC-BY-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_aeropath",
+      "revision": "c17104b531ca2d07b6c4a9f1035518137e676f49",
+      "nnunetDataset": "Dataset026_AeroPath",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "aiib2023",
+      "name": "aiib2023",
+      "label": "aiib2023",
+      "description": "Chest HRCT of patients with fibrotic lung disease (OSIC repository) with airway labels, the 120-case training set of the AIIB23 challenge (MICCAI 2023, Task 1 airway segmentation).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "airway"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "airway",
+          "key": "airway"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-ND-4.0",
+      "dataLicense": "AIIB23 data use agreement (CC BY-NC-ND, version not stated)",
+      "repoId": "MIC-DKFZ/nnUNet_aiib2023",
+      "revision": "d6f39ebe4e6c49a783512c770c2f7217e46f4d98",
+      "nnunetDataset": "Dataset168_AIIB23",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "amos2022",
+      "name": "amos2022",
+      "label": "amos2022",
+      "description": "Abdominal CT and MRI (mixed in one channel) with segmentations of 15 abdominal organs from AMOS 2022 (Multi-Modality Abdominal Multi-Organ Segmentation Challenge, MICCAI 2022; Longgang District Central and People's Hospitals, Shenzhen), post-challenge Zenodo release.",
+      "modalities": [
+        "CT",
+        "MR"
+      ],
+      "channel": "nonCT",
+      "category": "Segmentation",
+      "segments": [
+        "spleen",
+        "right kidney",
+        "left kidney",
+        "gall bladder",
+        "esophagus",
+        "liver",
+        "stomach",
+        "aorta",
+        "inferior vena cava",
+        "pancreas",
+        "right adrenal gland",
+        "left adrenal gland",
+        "duodenum",
+        "bladder",
+        "prostate/uterus"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "spleen",
+          "key": "spleen"
+        },
+        {
+          "index": 2,
+          "name": "right kidney",
+          "key": "right kidney"
+        },
+        {
+          "index": 3,
+          "name": "left kidney",
+          "key": "left kidney"
+        },
+        {
+          "index": 4,
+          "name": "gall bladder",
+          "key": "gall bladder"
+        },
+        {
+          "index": 5,
+          "name": "esophagus",
+          "key": "esophagus"
+        },
+        {
+          "index": 6,
+          "name": "liver",
+          "key": "liver"
+        },
+        {
+          "index": 7,
+          "name": "stomach",
+          "key": "stomach"
+        },
+        {
+          "index": 8,
+          "name": "aorta",
+          "key": "aorta"
+        },
+        {
+          "index": 9,
+          "name": "inferior vena cava",
+          "key": "inferior vena cava"
+        },
+        {
+          "index": 10,
+          "name": "pancreas",
+          "key": "pancreas"
+        },
+        {
+          "index": 11,
+          "name": "right adrenal gland",
+          "key": "right adrenal gland"
+        },
+        {
+          "index": 12,
+          "name": "left adrenal gland",
+          "key": "left adrenal gland"
+        },
+        {
+          "index": 13,
+          "name": "duodenum",
+          "key": "duodenum"
+        },
+        {
+          "index": 14,
+          "name": "bladder",
+          "key": "bladder"
+        },
+        {
+          "index": 15,
+          "name": "prostate/uterus",
+          "key": "prostate/uterus"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "CC-BY-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_amos2022",
+      "revision": "69ebdbc233d5c6b1208d4a308a1645a661d5884d",
+      "nnunetDataset": "Dataset223_AMOS2022postChallenge",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "aortaseg2024",
+      "name": "aortaseg2024",
+      "label": "aortaseg2024",
+      "description": "CT angiography (1 mm isotropic) of the aorta from the training set of the MICCAI 2024 AortaSeg24 challenge (50 cases), with 23 labels for the SVS/STS aortic zones 0-11 and the aortic branches (innominate, left common carotid, left subclavian, celiac, SMA, renal and iliac arteries).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CTA",
+      "category": "Segmentation",
+      "segments": [
+        "aortic zone 0",
+        "innominate artery (brachiocephalic trunk)",
+        "aortic zone 1",
+        "left common carotid artery",
+        "aortic zone 2",
+        "left subclavian artery",
+        "aortic zone 3",
+        "aortic zone 4",
+        "aortic zone 5",
+        "aortic zone 6",
+        "celiac artery (celiac trunk)",
+        "aortic zone 7",
+        "superior mesenteric artery",
+        "aortic zone 8",
+        "right renal artery",
+        "left renal artery",
+        "aortic zone 9",
+        "aortic zone 10 right (right common iliac artery)",
+        "aortic zone 10 left (left common iliac artery)",
+        "right internal iliac artery",
+        "left internal iliac artery",
+        "aortic zone 11 right (right external iliac artery)",
+        "aortic zone 11 left (left external iliac artery)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "aortic zone 0",
+          "key": "Zone_0"
+        },
+        {
+          "index": 2,
+          "name": "innominate artery (brachiocephalic trunk)",
+          "key": "Innominate"
+        },
+        {
+          "index": 3,
+          "name": "aortic zone 1",
+          "key": "Zone_1"
+        },
+        {
+          "index": 4,
+          "name": "left common carotid artery",
+          "key": "Left_Common_Carotid"
+        },
+        {
+          "index": 5,
+          "name": "aortic zone 2",
+          "key": "Zone_2"
+        },
+        {
+          "index": 6,
+          "name": "left subclavian artery",
+          "key": "Left_Subclavian_Artery"
+        },
+        {
+          "index": 7,
+          "name": "aortic zone 3",
+          "key": "Zone_3"
+        },
+        {
+          "index": 8,
+          "name": "aortic zone 4",
+          "key": "Zone_4"
+        },
+        {
+          "index": 9,
+          "name": "aortic zone 5",
+          "key": "Zone_5"
+        },
+        {
+          "index": 10,
+          "name": "aortic zone 6",
+          "key": "Zone_6"
+        },
+        {
+          "index": 11,
+          "name": "celiac artery (celiac trunk)",
+          "key": "Celiac_Artery"
+        },
+        {
+          "index": 12,
+          "name": "aortic zone 7",
+          "key": "Zone_7"
+        },
+        {
+          "index": 13,
+          "name": "superior mesenteric artery",
+          "key": "SMA"
+        },
+        {
+          "index": 14,
+          "name": "aortic zone 8",
+          "key": "Zone_8"
+        },
+        {
+          "index": 15,
+          "name": "right renal artery",
+          "key": "Right_Renal_Artery"
+        },
+        {
+          "index": 16,
+          "name": "left renal artery",
+          "key": "Left_Renal_Artery"
+        },
+        {
+          "index": 17,
+          "name": "aortic zone 9",
+          "key": "Zone_9"
+        },
+        {
+          "index": 18,
+          "name": "aortic zone 10 right (right common iliac artery)",
+          "key": "Zone_10_R_(Right_Common_Iliac_Artery)"
+        },
+        {
+          "index": 19,
+          "name": "aortic zone 10 left (left common iliac artery)",
+          "key": "Zone_10_L_(Left_Common_Iliac_Artery)"
+        },
+        {
+          "index": 20,
+          "name": "right internal iliac artery",
+          "key": "Right_Internal_Iliac_Artery_Dice_Score"
+        },
+        {
+          "index": 21,
+          "name": "left internal iliac artery",
+          "key": "Left_Internal_Iliac_Artery_Dice_Score"
+        },
+        {
+          "index": 22,
+          "name": "aortic zone 11 right (right external iliac artery)",
+          "key": "Zone_11_R_(Right_External_Iliac_Artery)"
+        },
+        {
+          "index": 23,
+          "name": "aortic zone 11 left (left external iliac artery)",
+          "key": "Zone_11_L_(Left_External_Iliac_Artery)"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "AortaSeg24 Data Usage Agreement (non-commercial research only)",
+      "repoId": "MIC-DKFZ/nnUNet_aortaseg2024",
+      "revision": "da6e5bf581f58bad6542421597c50d7000facb38",
+      "nnunetDataset": "Dataset021_CTAAorta",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "atlas2022-stroke",
+      "name": "atlas2022-stroke",
+      "label": "atlas2022 stroke",
+      "description": "T1-weighted brain MRI of stroke patients with manually segmented stroke lesions from ATLAS v2.0 (Anatomical Tracings of Lesions After Stroke), the 655 public training cases, defaced and registered to MNI152NLin2009aSym space (1 mm).",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "T1",
+      "category": "Segmentation",
+      "segments": [
+        "stroke lesion"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "stroke lesion",
+          "key": "lesion"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "ATLAS data use agreement (USC Terms of Use: research or statistical purposes only, no redistribution without USC's written agreement)",
+      "repoId": "MIC-DKFZ/nnUNet_atlas2022-stroke",
+      "revision": "3f17918b842298d913ad174272f0503ff7ef3bac",
+      "nnunetDataset": "Dataset207_Atlas22",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "atlas2023-liver",
+      "name": "atlas2023-liver",
+      "label": "atlas2023 liver",
+      "description": "Contrast-enhanced T1-weighted liver MRI (VIBE/LAVA, fat-saturated) of patients with unresectable hepatocellular carcinoma, mostly from the University Hospital Dijon, with manual liver and tumor segmentations from the ATLAS (A Tumor and Liver Automatic Segmentation) challenge at MICCAI 2023.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "T1w",
+      "category": "Segmentation",
+      "segments": [
+        "liver",
+        "liver tumour"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "liver",
+          "key": "liver"
+        },
+        {
+          "index": 2,
+          "name": "liver tumour",
+          "key": "tumour"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-NC-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_atlas2023-liver",
+      "revision": "7710a8f5ceeeabfe5025dfedc9ac6ae97a59996c",
+      "nnunetDataset": "Dataset097_atlas_bourgogne",
+      "regionBased": true,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "atm2022",
+      "name": "atm2022",
+      "label": "atm2022",
+      "description": "Chest CT with airway tree labels from the ATM'22 challenge (MICCAI 2022) training set; CTs come from Shanghai Chest Hospital and LIDC-IDRI.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "airway tree"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "airway tree",
+          "key": "airway tree"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "CC-BY-NC (ATM'22 data agreement, version not stated)",
+      "repoId": "MIC-DKFZ/nnUNet_atm2022",
+      "revision": "01db5062f1c7401195c41ef4da04a868a25c2a2e",
+      "nnunetDataset": "Dataset095_ATM2022",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "atriaseg2018",
+      "name": "atriaseg2018",
+      "label": "atriaseg2018",
+      "description": "3D late gadolinium-enhanced (LGE) MRI of patients with atrial fibrillation from the 2018 Atrial Segmentation Challenge (STACOM 2018, mainly University of Utah), with segmentation of the left atrium cavity and left atrium wall.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRI",
+      "category": "Segmentation",
+      "segments": [
+        "left atrium cavity",
+        "left atrium wall"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "left atrium cavity",
+          "key": "LA endo"
+        },
+        {
+          "index": 2,
+          "name": "left atrium wall",
+          "key": "LA wall"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "unknown",
+      "repoId": "MIC-DKFZ/nnUNet_atriaseg2018",
+      "revision": "5e77dc50e55a6459d605e644935a4d8dfbcf1e19",
+      "nnunetDataset": "Dataset068_AtriaSeg2018",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "brats2024-men-rt",
+      "name": "brats2024-men-rt",
+      "label": "brats2024 men rt",
+      "description": "Pre-radiotherapy planning 3D post-contrast T1-weighted brain MRI of meningioma patients from the BraTS 2024 Meningioma Radiotherapy challenge (BraTS-MEN-RT), in native acquisition space, defaced but not skull-stripped, with the gross tumor volume (GTV) as single target.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "T1ce",
+      "category": "Segmentation",
+      "segments": [
+        "gross tumor volume (GTV) of the meningioma"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "gross tumor volume (GTV) of the meningioma",
+          "key": "gtv"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "CC-BY-NC-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_brats2024-men-rt",
+      "revision": "d7d17aa6faec66dcc66246f99e7aa248b1296163",
+      "nnunetDataset": "Dataset086_BraTS2024_Task03_Meningioma",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "btcv",
+      "name": "btcv",
+      "label": "btcv",
+      "description": "Contrast-enhanced (portal venous) abdominal CT with manual segmentations of 13 abdominal organs, from the Abdomen part of the MICCAI 2015 'Multi-Atlas Labeling Beyond the Cranial Vault' challenge (BTCV, Vanderbilt University Medical Center).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "spleen",
+        "right kidney",
+        "left kidney",
+        "gallbladder",
+        "esophagus",
+        "liver",
+        "stomach",
+        "aorta",
+        "inferior vena cava",
+        "portal vein and splenic vein",
+        "pancreas",
+        "right adrenal gland",
+        "left adrenal gland"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "spleen",
+          "key": "spleen"
+        },
+        {
+          "index": 2,
+          "name": "right kidney",
+          "key": "right kidney"
+        },
+        {
+          "index": 3,
+          "name": "left kidney",
+          "key": "left kidney"
+        },
+        {
+          "index": 4,
+          "name": "gallbladder",
+          "key": "gallbladder"
+        },
+        {
+          "index": 5,
+          "name": "esophagus",
+          "key": "esophagus"
+        },
+        {
+          "index": 6,
+          "name": "liver",
+          "key": "liver"
+        },
+        {
+          "index": 7,
+          "name": "stomach",
+          "key": "stomach"
+        },
+        {
+          "index": 8,
+          "name": "aorta",
+          "key": "aorta"
+        },
+        {
+          "index": 9,
+          "name": "inferior vena cava",
+          "key": "inferior vena cava"
+        },
+        {
+          "index": 10,
+          "name": "portal vein and splenic vein",
+          "key": "portal and splenic vein"
+        },
+        {
+          "index": 11,
+          "name": "pancreas",
+          "key": "pancreas"
+        },
+        {
+          "index": 12,
+          "name": "right adrenal gland",
+          "key": "right adrenal gland"
+        },
+        {
+          "index": 13,
+          "name": "left adrenal gland",
+          "key": "left adrenal gland"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "unknown",
+      "repoId": "MIC-DKFZ/nnUNet_btcv",
+      "revision": "5b4219bb5ff037b3b1eb4533f417f7a45e1ca99a",
+      "nnunetDataset": "Dataset017_AbdominalOrganSegmentation",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "care2025-whs",
+      "name": "care2025-whs",
+      "label": "care2025 whs",
+      "description": "Cardiac CT and MRI from the CARE 2025 whole heart segmentation (WHS) track, with labels for the LV, RV, LA and RA blood cavities, LV myocardium, ascending aorta and pulmonary artery.",
+      "modalities": [
+        "CT",
+        "MR"
+      ],
+      "channel": "CT/MR",
+      "category": "Segmentation",
+      "segments": [
+        "Left Ventricular Blood Cavity (LV)",
+        "Right Ventricular Blood Cavity (RV)",
+        "Left Atrial Blood Cavity (LA)",
+        "Right Atrial Blood Cavity (RA)",
+        "Myocardium of the Left Ventricle (Myo)",
+        "Ascending Aorta (AO)",
+        "Pulmonary Artery (PA)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "Left Ventricular Blood Cavity (LV)",
+          "key": "Left Ventricular Blood Cavity (LV)"
+        },
+        {
+          "index": 2,
+          "name": "Right Ventricular Blood Cavity (RV)",
+          "key": "Right Ventricular Blood Cavity (RV)"
+        },
+        {
+          "index": 3,
+          "name": "Left Atrial Blood Cavity (LA)",
+          "key": "Left Atrial Blood Cavity (LA)"
+        },
+        {
+          "index": 4,
+          "name": "Right Atrial Blood Cavity (RA)",
+          "key": "Right Atrial Blood Cavity (RA)"
+        },
+        {
+          "index": 5,
+          "name": "Myocardium of the Left Ventricle (Myo)",
+          "key": "Myocardium of the Left Ventricle (Myo)"
+        },
+        {
+          "index": 6,
+          "name": "Ascending Aorta (AO)",
+          "key": "Ascending Aorta (AO)"
+        },
+        {
+          "index": 7,
+          "name": "Pulmonary Artery (PA)",
+          "key": "Pulmonary Artery (PA)"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-ND-4.0",
+      "dataLicense": "CARE-WHS data access agreement (CC BY-NC-ND 4.0, delete copies by 2028-08-31)",
+      "repoId": "MIC-DKFZ/nnUNet_care2025-whs",
+      "revision": "ce0d59bf5737878e33e4dc949a90e505e7ed056a",
+      "nnunetDataset": "Dataset173_CARE2025_WHS",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "cc-tumor-heterogeneity",
+      "name": "cc-tumor-heterogeneity",
+      "label": "cc tumor heterogeneity",
+      "description": "Pelvic T2-weighted MRI (presumably sagittal) of patients with advanced cervical cancer from the TCIA CC-Tumor-Heterogeneity collection, with segmentation of the cervix and the tumor.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRI",
+      "category": "Segmentation",
+      "segments": [
+        "cervix",
+        "cervical tumor"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "cervix",
+          "key": "cervix"
+        },
+        {
+          "index": 2,
+          "name": "cervical tumor",
+          "key": "tumor"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "CC-BY-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_cc-tumor-heterogeneity",
+      "revision": "5bec3e07d0c36fd9af061923977bcb1e0c68d2f3",
+      "nnunetDataset": "Dataset098_cc_tumor_heterogeneity",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "chaos-mri",
+      "name": "chaos-mri",
+      "label": "chaos mri",
+      "description": "Abdominal MRI from the CHAOS challenge (Combined Healthy Abdominal Organ Segmentation, Tasks 3/5: MR liver / multi-organ) with segmentations of liver, right kidney, left kidney and spleen, acquired at Dokuz Eyl\u00fcl University Hospital (1.5T Philips).",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MR",
+      "category": "Segmentation",
+      "segments": [
+        "liver",
+        "right kidney",
+        "left kidney",
+        "spleen"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "liver",
+          "key": "liver"
+        },
+        {
+          "index": 2,
+          "name": "right kidney",
+          "key": "right kidney"
+        },
+        {
+          "index": 3,
+          "name": "left kidney",
+          "key": "left kidney"
+        },
+        {
+          "index": 4,
+          "name": "spleen",
+          "key": "spleen"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-NC-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_chaos-mri",
+      "revision": "c151b3377b809ea077258599cc17b58b0ce0302e",
+      "nnunetDataset": "Dataset047_CHAOS_Task_3_5_Variant2_new",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "cirrmri600",
+      "name": "cirrmri600",
+      "label": "cirrmri600",
+      "description": "T1- and T2-weighted abdominal MRI from the CirrMRI600+ dataset (Istanbul University, Philips/Siemens 1.5T/3T) with whole-liver segmentation of cirrhotic patients and healthy controls.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRI T1 or T2",
+      "category": "Segmentation",
+      "segments": [
+        "liver"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "liver",
+          "key": "liver"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "CC-BY-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_cirrmri600",
+      "revision": "f76ca63ca85b63a783c8251e98f5b280a202dc83",
+      "nnunetDataset": "Dataset197_LiverCirrMRI",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "covid-19-20",
+      "name": "covid-19-20",
+      "label": "covid 19 20",
+      "description": "Unenhanced chest CT of patients with RT-PCR-confirmed SARS-CoV-2 infection, with segmentations of all COVID-19 lung lesions, from the COVID-19-20 Lung CT Lesion Segmentation Challenge (MICCAI 2020).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "COVID-19 lung lesion"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "COVID-19 lung lesion",
+          "key": "covid"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "mixed, see license_per_data_source",
+      "repoId": "MIC-DKFZ/nnUNet_covid-19-20",
+      "revision": "ba04c2cfcb80dc6151424516f04a81bf7d6620c2",
+      "nnunetDataset": "Dataset054_Covid-19-20_v2",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "crossmoda2022-cet1",
+      "name": "crossmoda2022-cet1",
+      "label": "crossmoda2022 cet1",
+      "description": "Contrast-enhanced T1-weighted brain MRI (ceT1) of patients with vestibular schwannoma: the labelled source-domain training set of the crossMoDA 2022 challenge (Zenodo), 210 cases from London (crossmoda2021_ldn_*, the crossMoDA 2021 data derived from TCIA Vestibular-Schwannoma-SEG) and Tilburg (crossmoda2022_etz_*).",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "ceT1",
+      "category": "Segmentation",
+      "segments": [
+        "vestibular schwannoma",
+        "cochlea"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "vestibular schwannoma",
+          "key": "vestibular schwannoma"
+        },
+        {
+          "index": 2,
+          "name": "cochlea",
+          "key": "cochlea"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-NC-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_crossmoda2022-cet1",
+      "revision": "488e1840016a284c44cbaee521e477dbfb968d2a",
+      "nnunetDataset": "Dataset206_crossmoda22_sourceseq",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "ctspine1k",
+      "name": "ctspine1k",
+      "label": "ctspine1k",
+      "description": "CT scans with vertebra-level segmentations (C1-L6) from the CTSpine1K dataset: 1005 volumes from four public sources (case prefixes COLONOG__ = TCIA CT COLONOGRAPHY, 784; HNSCC-3DCT-RT__ = TCIA HNSCC-3DCT-RT, 31; MSD-T10__ = Medical Segmentation Decathlon Task03 liver, 150; COVID-19__ = TCIA CT Images in COVID-19, 40).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "C1",
+          "key": "C1"
+        },
+        {
+          "index": 2,
+          "name": "C2",
+          "key": "C2"
+        },
+        {
+          "index": 3,
+          "name": "C3",
+          "key": "C3"
+        },
+        {
+          "index": 4,
+          "name": "C4",
+          "key": "C4"
+        },
+        {
+          "index": 5,
+          "name": "C5",
+          "key": "C5"
+        },
+        {
+          "index": 6,
+          "name": "C6",
+          "key": "C6"
+        },
+        {
+          "index": 7,
+          "name": "C7",
+          "key": "C7"
+        },
+        {
+          "index": 8,
+          "name": "T1",
+          "key": "T1"
+        },
+        {
+          "index": 9,
+          "name": "T2",
+          "key": "T2"
+        },
+        {
+          "index": 10,
+          "name": "T3",
+          "key": "T3"
+        },
+        {
+          "index": 11,
+          "name": "T4",
+          "key": "T4"
+        },
+        {
+          "index": 12,
+          "name": "T5",
+          "key": "T5"
+        },
+        {
+          "index": 13,
+          "name": "T6",
+          "key": "T6"
+        },
+        {
+          "index": 14,
+          "name": "T7",
+          "key": "T7"
+        },
+        {
+          "index": 15,
+          "name": "T8",
+          "key": "T8"
+        },
+        {
+          "index": 16,
+          "name": "T9",
+          "key": "T9"
+        },
+        {
+          "index": 17,
+          "name": "T10",
+          "key": "T10"
+        },
+        {
+          "index": 18,
+          "name": "T11",
+          "key": "T11"
+        },
+        {
+          "index": 19,
+          "name": "T12",
+          "key": "T12"
+        },
+        {
+          "index": 20,
+          "name": "L1",
+          "key": "L1"
+        },
+        {
+          "index": 21,
+          "name": "L2",
+          "key": "L2"
+        },
+        {
+          "index": 22,
+          "name": "L3",
+          "key": "L3"
+        },
+        {
+          "index": 23,
+          "name": "L4",
+          "key": "L4"
+        },
+        {
+          "index": 24,
+          "name": "L5",
+          "key": "L5"
+        },
+        {
+          "index": 25,
+          "name": "L6",
+          "key": "L6"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-NC-SA (version not stated)",
+      "repoId": "MIC-DKFZ/nnUNet_ctspine1k",
+      "revision": "8ddd0c4737ebca3252eb376a6d98d304deaee9dc",
+      "nnunetDataset": "Dataset210_CTSpine1k",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "curvas",
+      "name": "curvas",
+      "label": "curvas",
+      "description": "Contrast-enhanced portal venous phase abdominal CT from the CURVAS challenge (MICCAI 2024, University Hospital Erlangen) with segmentation of pancreas, kidneys (both in one label) and liver, each CT annotated independently by three radiologists.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "pancreas",
+        "kidney",
+        "liver"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "pancreas",
+          "key": "pancreas"
+        },
+        {
+          "index": 2,
+          "name": "kidney",
+          "key": "kidney"
+        },
+        {
+          "index": 3,
+          "name": "liver",
+          "key": "liver"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "CC-BY-NC-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_curvas",
+      "revision": "0582a63f63892877ed48a0d381cbd724d42b150d",
+      "nnunetDataset": "Dataset100_CURVAS",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "duke-liver",
+      "name": "duke-liver",
+      "label": "duke liver",
+      "description": "Liver segmentation on abdominal MRI from the Duke Liver Dataset (DLDS) v2: all 310 segmentation series of 95 subjects (Duke University), covering axial in-phase, opposed-phase, pre-contrast fat-suppressed T1w and portal-venous contrast-enhanced T1w series, each with a manual liver mask.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRI",
+      "category": "Segmentation",
+      "segments": [
+        "liver"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "liver",
+          "key": "liver"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "CC-BY-NC-ND-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_duke-liver",
+      "revision": "0df9b6f1b6edf12e38e85f73ef9576f508d91f01",
+      "nnunetDataset": "Dataset025_DukeLiverDatasetv2",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "emidec",
+      "name": "emidec",
+      "label": "emidec",
+      "description": "Short-axis delayed-enhancement (LGE, PSIR) cardiac MRI of the EMIDEC challenge (MICCAI 2020, University Hospital of Dijon) with segmentation of the left ventricle cavity, myocardium, myocardial infarction and no-reflow area.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRI",
+      "category": "Segmentation",
+      "segments": [
+        "left ventricular cavity",
+        "myocardium (including infarction and no-reflow)",
+        "myocardial infarction",
+        "no-reflow (microvascular obstruction)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "left ventricular cavity",
+          "key": "cavity"
+        },
+        {
+          "index": 2,
+          "name": "myocardium (including infarction and no-reflow)",
+          "key": "myocardium"
+        },
+        {
+          "index": 3,
+          "name": "myocardial infarction",
+          "key": "myocardial infarction"
+        },
+        {
+          "index": 4,
+          "name": "no-reflow (microvascular obstruction)",
+          "key": "noReflow"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-NC-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_emidec",
+      "revision": "19dd9f0c1da05220d31bab454a9e85ba45a4c55d",
+      "nnunetDataset": "Dataset102_emidec",
+      "regionBased": true,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "enhance-pet-1-6k-ct",
+      "name": "enhance-pet-1-6k-ct",
+      "label": "enhance pet 1 6k ct",
+      "description": "CT-only ENHANCE.PET 1.6k: 1683 whole-/total-body [18F]FDG-PET/CT studies from autoPET, Leipzig, Careggi and UC Davis, with 127 merged MOOSE anatomical labels: the 125 labels of the public release V2 plus brain and skull.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "heart myocardium",
+        "heart atrium left",
+        "heart atrium right",
+        "heart ventricle left",
+        "heart ventricle right",
+        "aorta",
+        "iliac artery left",
+        "iliac artery right",
+        "iliac vena left",
+        "iliac vena right",
+        "inferior vena cava",
+        "portal splenic vein",
+        "pulmonary artery",
+        "autochthon left",
+        "autochthon right",
+        "gluteus maximus left",
+        "gluteus maximus right",
+        "gluteus medius left",
+        "gluteus medius right",
+        "gluteus minimus left",
+        "gluteus minimus right",
+        "iliopsoas left",
+        "iliopsoas right",
+        "adrenal gland left",
+        "adrenal gland right",
+        "bladder",
+        "gallbladder",
+        "kidney left",
+        "kidney right",
+        "liver",
+        "lung lower lobe left",
+        "lung lower lobe right",
+        "lung middle lobe right",
+        "lung upper lobe left",
+        "lung upper lobe right",
+        "pancreas",
+        "spleen",
+        "stomach",
+        "thyroid left",
+        "thyroid right",
+        "carpal left",
+        "carpal right",
+        "clavicle left",
+        "clavicle right",
+        "femur left",
+        "femur right",
+        "fibula left",
+        "fibula right",
+        "fingers left",
+        "fingers right",
+        "humerus left",
+        "humerus right",
+        "metacarpal left",
+        "metacarpal right",
+        "metatarsal left",
+        "metatarsal right",
+        "patella left",
+        "patella right",
+        "radius left",
+        "radius right",
+        "scapula left",
+        "scapula right",
+        "tarsal left",
+        "tarsal right",
+        "tibia left",
+        "tibia right",
+        "toes left",
+        "toes right",
+        "ulna left",
+        "ulna right",
+        "rib left 1",
+        "rib left 2",
+        "rib left 3",
+        "rib left 4",
+        "rib left 5",
+        "rib left 6",
+        "rib left 7",
+        "rib left 8",
+        "rib left 9",
+        "rib left 10",
+        "rib left 11",
+        "rib left 12",
+        "rib left 13",
+        "rib right 1",
+        "rib right 2",
+        "rib right 3",
+        "rib right 4",
+        "rib right 5",
+        "rib right 6",
+        "rib right 7",
+        "rib right 8",
+        "rib right 9",
+        "rib right 10",
+        "rib right 11",
+        "rib right 12",
+        "rib right 13",
+        "sternum",
+        "vertebra C1",
+        "vertebra C2",
+        "vertebra C3",
+        "vertebra C4",
+        "vertebra C5",
+        "vertebra C6",
+        "vertebra C7",
+        "vertebra T1",
+        "vertebra T2",
+        "vertebra T3",
+        "vertebra T4",
+        "vertebra T5",
+        "vertebra T6",
+        "vertebra T7",
+        "vertebra T8",
+        "vertebra T9",
+        "vertebra T10",
+        "vertebra T11",
+        "vertebra T12",
+        "vertebra L1",
+        "vertebra L2",
+        "vertebra L3",
+        "vertebra L4",
+        "vertebra L5",
+        "vertebra L6",
+        "hip left",
+        "hip right",
+        "sacrum",
+        "brain",
+        "skull"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "heart myocardium",
+          "key": "heart_myocardium"
+        },
+        {
+          "index": 2,
+          "name": "heart atrium left",
+          "key": "heart_atrium_left"
+        },
+        {
+          "index": 3,
+          "name": "heart atrium right",
+          "key": "heart_atrium_right"
+        },
+        {
+          "index": 4,
+          "name": "heart ventricle left",
+          "key": "heart_ventricle_left"
+        },
+        {
+          "index": 5,
+          "name": "heart ventricle right",
+          "key": "heart_ventricle_right"
+        },
+        {
+          "index": 6,
+          "name": "aorta",
+          "key": "aorta"
+        },
+        {
+          "index": 7,
+          "name": "iliac artery left",
+          "key": "iliac_artery_left"
+        },
+        {
+          "index": 8,
+          "name": "iliac artery right",
+          "key": "iliac_artery_right"
+        },
+        {
+          "index": 9,
+          "name": "iliac vena left",
+          "key": "iliac_vena_left"
+        },
+        {
+          "index": 10,
+          "name": "iliac vena right",
+          "key": "iliac_vena_right"
+        },
+        {
+          "index": 11,
+          "name": "inferior vena cava",
+          "key": "inferior_vena_cava"
+        },
+        {
+          "index": 12,
+          "name": "portal splenic vein",
+          "key": "portal_splenic_vein"
+        },
+        {
+          "index": 13,
+          "name": "pulmonary artery",
+          "key": "pulmonary_artery"
+        },
+        {
+          "index": 14,
+          "name": "autochthon left",
+          "key": "autochthon_left"
+        },
+        {
+          "index": 15,
+          "name": "autochthon right",
+          "key": "autochthon_right"
+        },
+        {
+          "index": 16,
+          "name": "gluteus maximus left",
+          "key": "gluteus_maximus_left"
+        },
+        {
+          "index": 17,
+          "name": "gluteus maximus right",
+          "key": "gluteus_maximus_right"
+        },
+        {
+          "index": 18,
+          "name": "gluteus medius left",
+          "key": "gluteus_medius_left"
+        },
+        {
+          "index": 19,
+          "name": "gluteus medius right",
+          "key": "gluteus_medius_right"
+        },
+        {
+          "index": 20,
+          "name": "gluteus minimus left",
+          "key": "gluteus_minimus_left"
+        },
+        {
+          "index": 21,
+          "name": "gluteus minimus right",
+          "key": "gluteus_minimus_right"
+        },
+        {
+          "index": 22,
+          "name": "iliopsoas left",
+          "key": "iliopsoas_left"
+        },
+        {
+          "index": 23,
+          "name": "iliopsoas right",
+          "key": "iliopsoas_right"
+        },
+        {
+          "index": 24,
+          "name": "adrenal gland left",
+          "key": "adrenal_gland_left"
+        },
+        {
+          "index": 25,
+          "name": "adrenal gland right",
+          "key": "adrenal_gland_right"
+        },
+        {
+          "index": 26,
+          "name": "bladder",
+          "key": "bladder"
+        },
+        {
+          "index": 27,
+          "name": "gallbladder",
+          "key": "gallbladder"
+        },
+        {
+          "index": 28,
+          "name": "kidney left",
+          "key": "kidney_left"
+        },
+        {
+          "index": 29,
+          "name": "kidney right",
+          "key": "kidney_right"
+        },
+        {
+          "index": 30,
+          "name": "liver",
+          "key": "liver"
+        },
+        {
+          "index": 31,
+          "name": "lung lower lobe left",
+          "key": "lung_lower_lobe_left"
+        },
+        {
+          "index": 32,
+          "name": "lung lower lobe right",
+          "key": "lung_lower_lobe_right"
+        },
+        {
+          "index": 33,
+          "name": "lung middle lobe right",
+          "key": "lung_middle_lobe_right"
+        },
+        {
+          "index": 34,
+          "name": "lung upper lobe left",
+          "key": "lung_upper_lobe_left"
+        },
+        {
+          "index": 35,
+          "name": "lung upper lobe right",
+          "key": "lung_upper_lobe_right"
+        },
+        {
+          "index": 36,
+          "name": "pancreas",
+          "key": "pancreas"
+        },
+        {
+          "index": 37,
+          "name": "spleen",
+          "key": "spleen"
+        },
+        {
+          "index": 38,
+          "name": "stomach",
+          "key": "stomach"
+        },
+        {
+          "index": 39,
+          "name": "thyroid left",
+          "key": "thyroid_left"
+        },
+        {
+          "index": 40,
+          "name": "thyroid right",
+          "key": "thyroid_right"
+        },
+        {
+          "index": 41,
+          "name": "carpal left",
+          "key": "carpal_left"
+        },
+        {
+          "index": 42,
+          "name": "carpal right",
+          "key": "carpal_right"
+        },
+        {
+          "index": 43,
+          "name": "clavicle left",
+          "key": "clavicle_left"
+        },
+        {
+          "index": 44,
+          "name": "clavicle right",
+          "key": "clavicle_right"
+        },
+        {
+          "index": 45,
+          "name": "femur left",
+          "key": "femur_left"
+        },
+        {
+          "index": 46,
+          "name": "femur right",
+          "key": "femur_right"
+        },
+        {
+          "index": 47,
+          "name": "fibula left",
+          "key": "fibula_left"
+        },
+        {
+          "index": 48,
+          "name": "fibula right",
+          "key": "fibula_right"
+        },
+        {
+          "index": 49,
+          "name": "fingers left",
+          "key": "fingers_left"
+        },
+        {
+          "index": 50,
+          "name": "fingers right",
+          "key": "fingers_right"
+        },
+        {
+          "index": 51,
+          "name": "humerus left",
+          "key": "humerus_left"
+        },
+        {
+          "index": 52,
+          "name": "humerus right",
+          "key": "humerus_right"
+        },
+        {
+          "index": 53,
+          "name": "metacarpal left",
+          "key": "metacarpal_left"
+        },
+        {
+          "index": 54,
+          "name": "metacarpal right",
+          "key": "metacarpal_right"
+        },
+        {
+          "index": 55,
+          "name": "metatarsal left",
+          "key": "metatarsal_left"
+        },
+        {
+          "index": 56,
+          "name": "metatarsal right",
+          "key": "metatarsal_right"
+        },
+        {
+          "index": 57,
+          "name": "patella left",
+          "key": "patella_left"
+        },
+        {
+          "index": 58,
+          "name": "patella right",
+          "key": "patella_right"
+        },
+        {
+          "index": 59,
+          "name": "radius left",
+          "key": "radius_left"
+        },
+        {
+          "index": 60,
+          "name": "radius right",
+          "key": "radius_right"
+        },
+        {
+          "index": 61,
+          "name": "scapula left",
+          "key": "scapula_left"
+        },
+        {
+          "index": 62,
+          "name": "scapula right",
+          "key": "scapula_right"
+        },
+        {
+          "index": 63,
+          "name": "tarsal left",
+          "key": "tarsal_left"
+        },
+        {
+          "index": 64,
+          "name": "tarsal right",
+          "key": "tarsal_right"
+        },
+        {
+          "index": 65,
+          "name": "tibia left",
+          "key": "tibia_left"
+        },
+        {
+          "index": 66,
+          "name": "tibia right",
+          "key": "tibia_right"
+        },
+        {
+          "index": 67,
+          "name": "toes left",
+          "key": "toes_left"
+        },
+        {
+          "index": 68,
+          "name": "toes right",
+          "key": "toes_right"
+        },
+        {
+          "index": 69,
+          "name": "ulna left",
+          "key": "ulna_left"
+        },
+        {
+          "index": 70,
+          "name": "ulna right",
+          "key": "ulna_right"
+        },
+        {
+          "index": 71,
+          "name": "rib left 1",
+          "key": "rib_left_1"
+        },
+        {
+          "index": 72,
+          "name": "rib left 2",
+          "key": "rib_left_2"
+        },
+        {
+          "index": 73,
+          "name": "rib left 3",
+          "key": "rib_left_3"
+        },
+        {
+          "index": 74,
+          "name": "rib left 4",
+          "key": "rib_left_4"
+        },
+        {
+          "index": 75,
+          "name": "rib left 5",
+          "key": "rib_left_5"
+        },
+        {
+          "index": 76,
+          "name": "rib left 6",
+          "key": "rib_left_6"
+        },
+        {
+          "index": 77,
+          "name": "rib left 7",
+          "key": "rib_left_7"
+        },
+        {
+          "index": 78,
+          "name": "rib left 8",
+          "key": "rib_left_8"
+        },
+        {
+          "index": 79,
+          "name": "rib left 9",
+          "key": "rib_left_9"
+        },
+        {
+          "index": 80,
+          "name": "rib left 10",
+          "key": "rib_left_10"
+        },
+        {
+          "index": 81,
+          "name": "rib left 11",
+          "key": "rib_left_11"
+        },
+        {
+          "index": 82,
+          "name": "rib left 12",
+          "key": "rib_left_12"
+        },
+        {
+          "index": 83,
+          "name": "rib left 13",
+          "key": "rib_left_13"
+        },
+        {
+          "index": 84,
+          "name": "rib right 1",
+          "key": "rib_right_1"
+        },
+        {
+          "index": 85,
+          "name": "rib right 2",
+          "key": "rib_right_2"
+        },
+        {
+          "index": 86,
+          "name": "rib right 3",
+          "key": "rib_right_3"
+        },
+        {
+          "index": 87,
+          "name": "rib right 4",
+          "key": "rib_right_4"
+        },
+        {
+          "index": 88,
+          "name": "rib right 5",
+          "key": "rib_right_5"
+        },
+        {
+          "index": 89,
+          "name": "rib right 6",
+          "key": "rib_right_6"
+        },
+        {
+          "index": 90,
+          "name": "rib right 7",
+          "key": "rib_right_7"
+        },
+        {
+          "index": 91,
+          "name": "rib right 8",
+          "key": "rib_right_8"
+        },
+        {
+          "index": 92,
+          "name": "rib right 9",
+          "key": "rib_right_9"
+        },
+        {
+          "index": 93,
+          "name": "rib right 10",
+          "key": "rib_right_10"
+        },
+        {
+          "index": 94,
+          "name": "rib right 11",
+          "key": "rib_right_11"
+        },
+        {
+          "index": 95,
+          "name": "rib right 12",
+          "key": "rib_right_12"
+        },
+        {
+          "index": 96,
+          "name": "rib right 13",
+          "key": "rib_right_13"
+        },
+        {
+          "index": 97,
+          "name": "sternum",
+          "key": "sternum"
+        },
+        {
+          "index": 98,
+          "name": "vertebra C1",
+          "key": "vertebra_C1"
+        },
+        {
+          "index": 99,
+          "name": "vertebra C2",
+          "key": "vertebra_C2"
+        },
+        {
+          "index": 100,
+          "name": "vertebra C3",
+          "key": "vertebra_C3"
+        },
+        {
+          "index": 101,
+          "name": "vertebra C4",
+          "key": "vertebra_C4"
+        },
+        {
+          "index": 102,
+          "name": "vertebra C5",
+          "key": "vertebra_C5"
+        },
+        {
+          "index": 103,
+          "name": "vertebra C6",
+          "key": "vertebra_C6"
+        },
+        {
+          "index": 104,
+          "name": "vertebra C7",
+          "key": "vertebra_C7"
+        },
+        {
+          "index": 105,
+          "name": "vertebra T1",
+          "key": "vertebra_T1"
+        },
+        {
+          "index": 106,
+          "name": "vertebra T2",
+          "key": "vertebra_T2"
+        },
+        {
+          "index": 107,
+          "name": "vertebra T3",
+          "key": "vertebra_T3"
+        },
+        {
+          "index": 108,
+          "name": "vertebra T4",
+          "key": "vertebra_T4"
+        },
+        {
+          "index": 109,
+          "name": "vertebra T5",
+          "key": "vertebra_T5"
+        },
+        {
+          "index": 110,
+          "name": "vertebra T6",
+          "key": "vertebra_T6"
+        },
+        {
+          "index": 111,
+          "name": "vertebra T7",
+          "key": "vertebra_T7"
+        },
+        {
+          "index": 112,
+          "name": "vertebra T8",
+          "key": "vertebra_T8"
+        },
+        {
+          "index": 113,
+          "name": "vertebra T9",
+          "key": "vertebra_T9"
+        },
+        {
+          "index": 114,
+          "name": "vertebra T10",
+          "key": "vertebra_T10"
+        },
+        {
+          "index": 115,
+          "name": "vertebra T11",
+          "key": "vertebra_T11"
+        },
+        {
+          "index": 116,
+          "name": "vertebra T12",
+          "key": "vertebra_T12"
+        },
+        {
+          "index": 117,
+          "name": "vertebra L1",
+          "key": "vertebra_L1"
+        },
+        {
+          "index": 118,
+          "name": "vertebra L2",
+          "key": "vertebra_L2"
+        },
+        {
+          "index": 119,
+          "name": "vertebra L3",
+          "key": "vertebra_L3"
+        },
+        {
+          "index": 120,
+          "name": "vertebra L4",
+          "key": "vertebra_L4"
+        },
+        {
+          "index": 121,
+          "name": "vertebra L5",
+          "key": "vertebra_L5"
+        },
+        {
+          "index": 122,
+          "name": "vertebra L6",
+          "key": "vertebra_L6"
+        },
+        {
+          "index": 123,
+          "name": "hip left",
+          "key": "hip_left"
+        },
+        {
+          "index": 124,
+          "name": "hip right",
+          "key": "hip_right"
+        },
+        {
+          "index": 125,
+          "name": "sacrum",
+          "key": "sacrum"
+        },
+        {
+          "index": 126,
+          "name": "brain",
+          "key": "brain"
+        },
+        {
+          "index": 127,
+          "name": "skull",
+          "key": "skull"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "mixed, see license_per_data_source",
+      "repoId": "MIC-DKFZ/nnUNet_enhance-pet-1-6k-ct",
+      "revision": "dbfd090e9c64b6a7f43e5c2ceaf8419c6e7847eb",
+      "nnunetDataset": "Dataset302_Enhance-PET-1_6k_CT",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "fedbca",
+      "name": "fedbca",
+      "label": "fedbca",
+      "description": "Axial T2-weighted 3T pelvic MRI of 221 bladder cancer patients from four Chinese hospitals (FedBCa multicenter dataset) with a binary tumor label.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRI",
+      "category": "Segmentation",
+      "segments": [
+        "bladder tumor"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "bladder tumor",
+          "key": "tumor"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "CC-BY-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_fedbca",
+      "revision": "aeb2b6743a636458372a0dc3e59cd167d6581ba3",
+      "nnunetDataset": "Dataset277_BladderCancerMRI_semantic",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "flare2022",
+      "name": "flare2022",
+      "label": "flare2022",
+      "description": "Abdominal CT with 13 organ labels (liver, kidneys, spleen, pancreas, aorta, inferior vena cava, adrenal glands, gallbladder, esophagus, stomach, duodenum).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "liver",
+        "right kidney",
+        "spleen",
+        "pancreas",
+        "aorta",
+        "inferior vena cava",
+        "right adrenal gland",
+        "left adrenal gland",
+        "gallbladder",
+        "esophagus",
+        "stomach",
+        "duodenum",
+        "left kidney"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "liver",
+          "key": "liver"
+        },
+        {
+          "index": 2,
+          "name": "right kidney",
+          "key": "right kidney"
+        },
+        {
+          "index": 3,
+          "name": "spleen",
+          "key": "spleen"
+        },
+        {
+          "index": 4,
+          "name": "pancreas",
+          "key": "pancreas"
+        },
+        {
+          "index": 5,
+          "name": "aorta",
+          "key": "aorta"
+        },
+        {
+          "index": 6,
+          "name": "inferior vena cava",
+          "key": "inferior vena cava"
+        },
+        {
+          "index": 7,
+          "name": "right adrenal gland",
+          "key": "right adrenal gland"
+        },
+        {
+          "index": 8,
+          "name": "left adrenal gland",
+          "key": "left adrenal gland"
+        },
+        {
+          "index": 9,
+          "name": "gallbladder",
+          "key": "gallbladder"
+        },
+        {
+          "index": 10,
+          "name": "esophagus",
+          "key": "esophagus"
+        },
+        {
+          "index": 11,
+          "name": "stomach",
+          "key": "stomach"
+        },
+        {
+          "index": 12,
+          "name": "duodenum",
+          "key": "duodenum"
+        },
+        {
+          "index": 13,
+          "name": "left kidney",
+          "key": "left kidney"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "mixed, see license_per_data_source",
+      "repoId": "MIC-DKFZ/nnUNet_flare2022",
+      "revision": "7660aeaa2e7dcdcc42f8d8b8e766d194449161a8",
+      "nnunetDataset": "Dataset650_FLARE2022",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "hanseg-ct",
+      "name": "hanseg-ct",
+      "label": "hanseg ct",
+      "description": "Head and neck CT of the 42 public training patients of the HaN-Seg dataset (University of Ljubljana and Institute of Oncology Ljubljana) with 30 organs at risk.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "Left Carotid Artery",
+        "Right Carotid Artery",
+        "Arytenoids",
+        "Mandible",
+        "Brainstem",
+        "Buccal Mucosa",
+        "Oral Cavity",
+        "Left Cochlea",
+        "Right Cochlea",
+        "Cricopharyngeal Inlet",
+        "Cervical Esophagus",
+        "Left Anterior Eyeball Segment",
+        "Right Anterior Eyeball Segment",
+        "Left Posterior Eyeball Segment",
+        "Right Posterior Eyeball Segment",
+        "Left Lacrimal Gland",
+        "Right Lacrimal Gland",
+        "Left Submandibular Gland",
+        "Right Submandibular Gland",
+        "Thyroid Gland",
+        "Glottis",
+        "Supraglottic Larynx",
+        "Lips",
+        "Optic Chiasm",
+        "Left Optic Nerve",
+        "Right Optic Nerve",
+        "Left Parotid Gland",
+        "Right Parotid Gland",
+        "Pituitary Gland",
+        "Spinal Cord"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "Left Carotid Artery",
+          "key": "A_Carotid_L"
+        },
+        {
+          "index": 2,
+          "name": "Right Carotid Artery",
+          "key": "A_Carotid_R"
+        },
+        {
+          "index": 3,
+          "name": "Arytenoids",
+          "key": "Arytenoid"
+        },
+        {
+          "index": 4,
+          "name": "Mandible",
+          "key": "Bone_Mandible"
+        },
+        {
+          "index": 5,
+          "name": "Brainstem",
+          "key": "Brainstem"
+        },
+        {
+          "index": 6,
+          "name": "Buccal Mucosa",
+          "key": "BuccalMucosa"
+        },
+        {
+          "index": 7,
+          "name": "Oral Cavity",
+          "key": "Cavity_Oral"
+        },
+        {
+          "index": 8,
+          "name": "Left Cochlea",
+          "key": "Cochlea_L"
+        },
+        {
+          "index": 9,
+          "name": "Right Cochlea",
+          "key": "Cochlea_R"
+        },
+        {
+          "index": 10,
+          "name": "Cricopharyngeal Inlet",
+          "key": "Cricopharyngeus"
+        },
+        {
+          "index": 11,
+          "name": "Cervical Esophagus",
+          "key": "Esophagus_S"
+        },
+        {
+          "index": 12,
+          "name": "Left Anterior Eyeball Segment",
+          "key": "Eye_AL"
+        },
+        {
+          "index": 13,
+          "name": "Right Anterior Eyeball Segment",
+          "key": "Eye_AR"
+        },
+        {
+          "index": 14,
+          "name": "Left Posterior Eyeball Segment",
+          "key": "Eye_PL"
+        },
+        {
+          "index": 15,
+          "name": "Right Posterior Eyeball Segment",
+          "key": "Eye_PR"
+        },
+        {
+          "index": 16,
+          "name": "Left Lacrimal Gland",
+          "key": "Glnd_Lacrimal_L"
+        },
+        {
+          "index": 17,
+          "name": "Right Lacrimal Gland",
+          "key": "Glnd_Lacrimal_R"
+        },
+        {
+          "index": 18,
+          "name": "Left Submandibular Gland",
+          "key": "Glnd_Submand_L"
+        },
+        {
+          "index": 19,
+          "name": "Right Submandibular Gland",
+          "key": "Glnd_Submand_R"
+        },
+        {
+          "index": 20,
+          "name": "Thyroid Gland",
+          "key": "Glnd_Thyroid"
+        },
+        {
+          "index": 21,
+          "name": "Glottis",
+          "key": "Glottis"
+        },
+        {
+          "index": 22,
+          "name": "Supraglottic Larynx",
+          "key": "Larynx_SG"
+        },
+        {
+          "index": 23,
+          "name": "Lips",
+          "key": "Lips"
+        },
+        {
+          "index": 24,
+          "name": "Optic Chiasm",
+          "key": "OpticChiasm"
+        },
+        {
+          "index": 25,
+          "name": "Left Optic Nerve",
+          "key": "OpticNrv_L"
+        },
+        {
+          "index": 26,
+          "name": "Right Optic Nerve",
+          "key": "OpticNrv_R"
+        },
+        {
+          "index": 27,
+          "name": "Left Parotid Gland",
+          "key": "Parotid_L"
+        },
+        {
+          "index": 28,
+          "name": "Right Parotid Gland",
+          "key": "Parotid_R"
+        },
+        {
+          "index": 29,
+          "name": "Pituitary Gland",
+          "key": "Pituitary"
+        },
+        {
+          "index": 30,
+          "name": "Spinal Cord",
+          "key": "SpinalCord"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "CC-BY-NC-ND-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_hanseg-ct",
+      "revision": "175545f58ebb904e3adff54f8bc18c660ca2f7e3",
+      "nnunetDataset": "Dataset702_HanSeg_ct",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "imagecas",
+      "name": "imagecas",
+      "label": "imagecas",
+      "description": "Coronary CT angiography (CTA) of 1000 patients with binary coronary artery segmentations, from the public ImageCAS dataset (released on Kaggle).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CTA",
+      "category": "Segmentation",
+      "segments": [
+        "coronary artery"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "coronary artery",
+          "key": "coronary artery"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "CC-BY-NC-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_imagecas",
+      "revision": "de476001c2d4709bf2067826fd75986420788fe6",
+      "nnunetDataset": "Dataset175_ImageCAS",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "kipa2022",
+      "name": "kipa2022",
+      "label": "kipa2022",
+      "description": "Abdominal CT angiography (CTA) of renal cancer patients with labels for renal vein, kidney, renal artery and kidney tumor from the MICCAI KiPA22 (Kidney PArsing) challenge.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CTA",
+      "category": "Segmentation",
+      "segments": [
+        "renal vein",
+        "kidney",
+        "renal artery",
+        "tumor"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "renal vein",
+          "key": "renal vein"
+        },
+        {
+          "index": 2,
+          "name": "kidney",
+          "key": "kidney"
+        },
+        {
+          "index": 3,
+          "name": "renal artery",
+          "key": "renal artery"
+        },
+        {
+          "index": 4,
+          "name": "tumor",
+          "key": "tumor"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "CC-BY-NC-ND (version not stated) + KiPA22 challenge rules",
+      "repoId": "MIC-DKFZ/nnUNet_kipa2022",
+      "revision": "e96713acbe19bc315e7ac682c96a10dcfec1b4b6",
+      "nnunetDataset": "Dataset104_kipa22",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "kits2019",
+      "name": "kits2019",
+      "label": "kits2019",
+      "description": "Contrast-enhanced (late arterial) abdominal CT with kidney and kidney tumor segmentations from the KiTS19 challenge (University of Minnesota).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "kidney",
+        "kidney tumor"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "kidney",
+          "key": "Kidney"
+        },
+        {
+          "index": 2,
+          "name": "kidney tumor",
+          "key": "Tumor"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-NC-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_kits2019",
+      "revision": "ed32588556da7e6f96e340ded65352f25c266b71",
+      "nnunetDataset": "Dataset064_KiTS_labelsFixed",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "kits2021",
+      "name": "kits2021",
+      "label": "kits2021",
+      "description": "Contrast-enhanced (corticomedullary/late arterial phase) abdominal CT with kidney, kidney tumor and kidney cyst segmentations from the KiTS21 challenge (300 cases: the 210 KiTS19 training and 90 KiTS19 test patients, re-annotated).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "kidney",
+        "kidney tumor",
+        "kidney cyst"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "kidney",
+          "key": "kidney"
+        },
+        {
+          "index": 2,
+          "name": "kidney tumor",
+          "key": "tumor"
+        },
+        {
+          "index": 3,
+          "name": "kidney cyst",
+          "key": "cyst"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-NC-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_kits2021",
+      "revision": "f47875527029c2ae1616a89847ccff590204ff41",
+      "nnunetDataset": "Dataset135_KiTS2021",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "kits2023",
+      "name": "kits2023",
+      "label": "kits2023",
+      "description": "Contrast-enhanced abdominal CT (corticomedullary and nephrogenic phase) with kidney, kidney tumor and kidney cyst segmentations from the KiTS23 challenge training set (489 cases, including the KiTS21 cases).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "kidney and masses",
+        "tumor",
+        "masses (tumor and cyst)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "kidney and masses",
+          "key": "kidney"
+        },
+        {
+          "index": 2,
+          "name": "tumor",
+          "key": "tumor"
+        },
+        {
+          "index": 3,
+          "name": "masses (tumor and cyst)",
+          "key": "masses"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-NC-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_kits2023",
+      "revision": "85ce6e4caf808257579ffcc7d0b1d28181b53eea",
+      "nnunetDataset": "Dataset220_KiTS2023",
+      "regionBased": true,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "lidc-idri",
+      "name": "lidc-idri",
+      "label": "lidc idri",
+      "description": "Thoracic CT scans from the LIDC-IDRI collection (TCIA), one scan per patient (1010 cases), with lung nodule labels regenerated from the original reader annotations (TCIA LIDC-XML-only.zip): nodule = voxels inside the 'nodule >= 3 mm' outlines of at least 2 of the 4 readers, ignore = nodules outlined by only one reader and small (< 3 mm) nodules.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "lung nodule (>= 3 mm, outlined by at least 2 of 4 radiologists)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "lung nodule (>= 3 mm, outlined by at least 2 of 4 radiologists)",
+          "key": "nodule"
+        }
+      ],
+      "weightsLicense": "CC-BY-3.0",
+      "dataLicense": "CC-BY-3.0",
+      "repoId": "MIC-DKFZ/nnUNet_lidc-idri",
+      "revision": "5049c0a96718c3dd897a51a3df9bb03b74721ac7",
+      "nnunetDataset": "Dataset237_LIDC",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "lld-mmri",
+      "name": "lld-mmri",
+      "label": "lld mmri",
+      "description": "Multi-phase liver MRI from the LLD-MMRI dataset (498 patients with focal liver lesions such as HCC, cholangiocarcinoma, metastases, cysts, hemangioma, FNH and abscess), with eight scans per patient (non-contrast, arterial, venous and delayed phase, T2WI, DWI, T1 in-phase and out-of-phase).",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRI",
+      "category": "Segmentation",
+      "segments": [
+        "liver lesion"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "liver lesion",
+          "key": "lesion"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "CC-BY-NC-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_lld-mmri",
+      "revision": "b28eefddb6ab02bb0e2ed5eca894d52f8fc01c7b",
+      "nnunetDataset": "Dataset167_LLD_MMRI",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "mnms",
+      "name": "mnms",
+      "label": "mnms",
+      "description": "Short-axis cine MRI from the M&Ms challenge (Multi-Centre, Multi-Vendor & Multi-Disease Cardiac Segmentation, MICCAI 2020) with segmentation of the left ventricle blood pool, left ventricle myocardium and right ventricle.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "ssfp",
+      "category": "Segmentation",
+      "segments": [
+        "left ventricle blood pool",
+        "left ventricle myocardium",
+        "right ventricle"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "left ventricle blood pool",
+          "key": "LVBP"
+        },
+        {
+          "index": 2,
+          "name": "left ventricle myocardium",
+          "key": "LVM"
+        },
+        {
+          "index": 3,
+          "name": "right ventricle",
+          "key": "RV"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "M&Ms Dataset Research Use Agreement (research only)",
+      "repoId": "MIC-DKFZ/nnUNet_mnms",
+      "revision": "56982933db7409484fec52bbfc4acf7627f7b44e",
+      "nnunetDataset": "Dataset101_MnMs1_SA",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "mouse-tumor-ct",
+      "name": "mouse-tumor-ct",
+      "label": "mouse tumor ct",
+      "description": "Preclinical whole-body micro-CT (Siemens Inveon, 0.21 mm isotropic) of athymic nude mice with subcutaneous human xenograft tumors, with tumor segmentations (University of Copenhagen / Rigshospitalet).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "xenograft tumor"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "xenograft tumor",
+          "key": "tumor"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "CC-BY (version not stated)",
+      "repoId": "MIC-DKFZ/nnUNet_mouse-tumor-ct",
+      "revision": "2b801043342c8e265a8b48bdb881977afb1ae793",
+      "nnunetDataset": "Dataset081_MouseTumorCT",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "mre-bowel",
+      "name": "mre-bowel",
+      "label": "mre bowel",
+      "description": "Coronal HASTE (T2-weighted) MR enterography of 114 patients with inflammatory bowel disease, with radiologist annotation of ten bowel segments: stomach, duodenum, small intestine, appendix, cecum, ascending, transverse, descending and sigmoid colon, and rectum.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRE",
+      "category": "Segmentation",
+      "segments": [
+        "stomach",
+        "duodenum",
+        "small intestine",
+        "appendix",
+        "cecum",
+        "ascending colon",
+        "transverse colon",
+        "descending colon",
+        "sigmoid colon",
+        "rectum"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "stomach",
+          "key": "stomach"
+        },
+        {
+          "index": 2,
+          "name": "duodenum",
+          "key": "duodenum"
+        },
+        {
+          "index": 3,
+          "name": "small intestine",
+          "key": "small_intestine"
+        },
+        {
+          "index": 4,
+          "name": "appendix",
+          "key": "appendix"
+        },
+        {
+          "index": 5,
+          "name": "cecum",
+          "key": "cecum"
+        },
+        {
+          "index": 6,
+          "name": "ascending colon",
+          "key": "ascending_colon"
+        },
+        {
+          "index": 7,
+          "name": "transverse colon",
+          "key": "transverse_colon"
+        },
+        {
+          "index": 8,
+          "name": "descending colon",
+          "key": "descending_colon"
+        },
+        {
+          "index": 9,
+          "name": "sigmoid colon",
+          "key": "sigmoid_colon"
+        },
+        {
+          "index": 10,
+          "name": "rectum",
+          "key": "rectum"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "CC-BY-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_mre-bowel",
+      "revision": "2ecc2a528412d38db795d4a3007ed253305be1bf",
+      "nnunetDataset": "Dataset146_MRE_Bowel",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "msd-colon",
+      "name": "msd-colon",
+      "label": "msd colon",
+      "description": "CT of patients undergoing resection of primary colon cancer at Memorial Sloan Kettering Cancer Center (many scans from referring outside institutions, heterogeneous protocols), with segmentations of the primary colon tumor.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "primary colon cancer"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "primary colon cancer",
+          "key": "colon cancer primaries"
+        }
+      ],
+      "weightsLicense": "CC-BY-SA-4.0",
+      "dataLicense": "CC-BY-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_msd-colon",
+      "revision": "99587ff9d151b943062b6fa783aa494b0f1fdbbd",
+      "nnunetDataset": "Dataset010_Colon",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "msd-heart",
+      "name": "msd-heart",
+      "label": "msd heart",
+      "description": "Mono-modal 3D cardiac MRI (1.5T Philips Achieva, whole heart, single cardiac phase) with left atrium segmentations, provided by King's College London and originally released through the Left Atrial Segmentation Challenge 2013 (LASC'13).",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRI",
+      "category": "Segmentation",
+      "segments": [
+        "left atrium"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "left atrium",
+          "key": "left atrium"
+        }
+      ],
+      "weightsLicense": "CC-BY-SA-4.0",
+      "dataLicense": "CC-BY-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_msd-heart",
+      "revision": "d4cbdf8c1b3fea2339b2647673994458ca11ffe5",
+      "nnunetDataset": "Dataset002_Heart",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "msd-hepaticvessel",
+      "name": "msd-hepaticvessel",
+      "label": "msd hepaticvessel",
+      "description": "Portal venous phase CT of patients with primary or metastatic liver tumors (cholangiocarcinoma, hepatocellular carcinoma, metastases) from Memorial Sloan Kettering Cancer Center, with segmentations of hepatic vessels and liver tumors.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "hepatic vessels",
+        "liver tumor"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "hepatic vessels",
+          "key": "Vessel"
+        },
+        {
+          "index": 2,
+          "name": "liver tumor",
+          "key": "Tumour"
+        }
+      ],
+      "weightsLicense": "CC-BY-SA-4.0",
+      "dataLicense": "CC-BY-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_msd-hepaticvessel",
+      "revision": "df887f3a3be3b7a3cc396cfc68556658573c2736",
+      "nnunetDataset": "Dataset008_HepaticVessel",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "msd-hippocampus",
+      "name": "msd-hippocampus",
+      "label": "msd hippocampus",
+      "description": "T1-weighted MPRAGE brain MRI, cropped around the hippocampus (about 35x50x35 voxels at 1 mm), of healthy adults and adults with non-affective psychotic disorders from the Psychiatric Genotype/Phenotype Project at Vanderbilt University Medical Center, with segmentations of the anterior (head) and posterior (body + tail) hippocampus.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRI",
+      "category": "Segmentation",
+      "segments": [
+        "anterior hippocampus (head)",
+        "posterior hippocampus (body and tail)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "anterior hippocampus (head)",
+          "key": "Anterior"
+        },
+        {
+          "index": 2,
+          "name": "posterior hippocampus (body and tail)",
+          "key": "Posterior"
+        }
+      ],
+      "weightsLicense": "CC-BY-SA-4.0",
+      "dataLicense": "CC-BY-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_msd-hippocampus",
+      "revision": "8ae0a40d04264b3f47acb769506a0a6d7ad4b79b",
+      "nnunetDataset": "Dataset004_Hippocampus",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "msd-liver",
+      "name": "msd-liver",
+      "label": "msd liver",
+      "description": "Contrast-enhanced abdominal CT (mostly portal venous phase) of patients with primary liver cancer or liver metastases, with segmentations of the liver and liver tumors.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "liver",
+        "liver tumor"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "liver",
+          "key": "liver"
+        },
+        {
+          "index": 2,
+          "name": "liver tumor",
+          "key": "cancer"
+        }
+      ],
+      "weightsLicense": "CC-BY-SA-4.0",
+      "dataLicense": "CC-BY-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_msd-liver",
+      "revision": "8a9c34f69c1f4181e55166eaeef1901ec9c6d73a",
+      "nnunetDataset": "Dataset003_Liver",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "msd-lung",
+      "name": "msd-lung",
+      "label": "msd lung",
+      "description": "Thin-section chest CT of patients with non-small cell lung cancer (Stanford University, publicly available on TCIA as NSCLC Radiogenomics) with lung tumor segmentations.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "lung tumor (non-small cell lung cancer)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "lung tumor (non-small cell lung cancer)",
+          "key": "cancer"
+        }
+      ],
+      "weightsLicense": "CC-BY-SA-4.0",
+      "dataLicense": "CC-BY-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_msd-lung",
+      "revision": "583a9ce1f8ca59023671a367c09a83595a075b83",
+      "nnunetDataset": "Dataset006_Lung",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "msd-pancreas",
+      "name": "msd-pancreas",
+      "label": "msd pancreas",
+      "description": "Portal venous phase CT of patients undergoing resection of pancreatic masses (intraductal papillary mucinous neoplasms, pancreatic neuroendocrine tumors or pancreatic ductal adenocarcinoma) from Memorial Sloan Kettering Cancer Center, with segmentations of the pancreas and the pancreatic mass (cyst or tumor).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "pancreas",
+        "pancreatic mass (cyst or tumor)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "pancreas",
+          "key": "pancreas"
+        },
+        {
+          "index": 2,
+          "name": "pancreatic mass (cyst or tumor)",
+          "key": "cancer"
+        }
+      ],
+      "weightsLicense": "CC-BY-SA-4.0",
+      "dataLicense": "CC-BY-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_msd-pancreas",
+      "revision": "903b62121f8a17a886826d0e00b4c4163d0d4575",
+      "nnunetDataset": "Dataset007_Pancreas",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "msd-spleen",
+      "name": "msd-spleen",
+      "label": "msd spleen",
+      "description": "Portal venous phase CT of patients undergoing chemotherapy for liver metastases at Memorial Sloan Kettering Cancer Center, with spleen segmentations.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "spleen"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "spleen",
+          "key": "spleen"
+        }
+      ],
+      "weightsLicense": "CC-BY-SA-4.0",
+      "dataLicense": "CC-BY-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_msd-spleen",
+      "revision": "56074c79848f6ae4b3b4fbacea7acb2f7bf5b23e",
+      "nnunetDataset": "Dataset009_Spleen",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "nci-isbi2013",
+      "name": "nci-isbi2013",
+      "label": "nci isbi2013",
+      "description": "Axial T2-weighted prostate MRI from the NCI-ISBI 2013 challenge (TCIA), with expert segmentations of the peripheral zone and central gland.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "T2",
+      "category": "Segmentation",
+      "segments": [
+        "peripheral zone",
+        "central gland (transition and central zone)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "peripheral zone",
+          "key": "peripheral zone"
+        },
+        {
+          "index": 2,
+          "name": "central gland (transition and central zone)",
+          "key": "central gland"
+        }
+      ],
+      "weightsLicense": "CC-BY-3.0",
+      "dataLicense": "CC-BY-3.0",
+      "repoId": "MIC-DKFZ/nnUNet_nci-isbi2013",
+      "revision": "9bf5989c2c3dd9fa6f173dad3e8561bbc8c99ef1",
+      "nnunetDataset": "Dataset083_NCI-ISBI_prostate",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "nih-pancreas-ct",
+      "name": "nih-pancreas-ct",
+      "label": "nih pancreas ct",
+      "description": "Contrast-enhanced abdominal CT of the NIH Clinical Center Pancreas-CT collection (TCIA; healthy kidney donors and patients without major abdominal pathology or pancreatic cancer) with manual pancreas segmentations.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "pancreas"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "pancreas",
+          "key": "pancreas"
+        }
+      ],
+      "weightsLicense": "CC-BY-3.0",
+      "dataLicense": "CC-BY-3.0",
+      "repoId": "MIC-DKFZ/nnUNet_nih-pancreas-ct",
+      "revision": "246acb8c543f46504d7c0acf677e8ab59e84766e",
+      "nnunetDataset": "Dataset062_NIHPancreas",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "nsclc-radiomics",
+      "name": "nsclc-radiomics",
+      "label": "nsclc radiomics",
+      "description": "Chest CT scans of non-small cell lung cancer patients with primary lung tumor segmentations from two TCIA collections: NSCLC-Radiomics (415 scans, radiation-oncologist GTV delineations) and NSCLC-Radiogenomics (88 scans).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "non-small cell lung cancer"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "non-small cell lung cancer",
+          "key": "non-small cell lung cancer"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "CC-BY-NC-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_nsclc-radiomics",
+      "revision": "aa4d4bfa982ba5e5a4b63ddc05143093f84c86c0",
+      "nnunetDataset": "Dataset874_NSCLC_Radiomics",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "panorama",
+      "name": "panorama",
+      "label": "panorama",
+      "description": "Contrast-enhanced abdominal CT from the PANORAMA challenge public training and development set (pancreatic ductal adenocarcinoma detection), with PDAC lesion, veins, arteries, pancreas parenchyma, pancreatic duct and common bile duct labels.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "pancreatic ductal adenocarcinoma (PDAC) lesion",
+        "Veins",
+        "Arteries",
+        "Pancreas parenchyma",
+        "Pancreatic duct",
+        "Common bile duct"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "pancreatic ductal adenocarcinoma (PDAC) lesion",
+          "key": "PDAC lesion"
+        },
+        {
+          "index": 2,
+          "name": "Veins",
+          "key": "Veins"
+        },
+        {
+          "index": 3,
+          "name": "Arteries",
+          "key": "Arteries"
+        },
+        {
+          "index": 4,
+          "name": "Pancreas parenchyma",
+          "key": "Pancreas parenchyma"
+        },
+        {
+          "index": 5,
+          "name": "Pancreatic duct",
+          "key": "Pancreatic duct"
+        },
+        {
+          "index": 6,
+          "name": "Common bile duct",
+          "key": "Common bile duct"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-NC-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_panorama",
+      "revision": "d348a65ed375e28cde517514bcfc117fcc41f485",
+      "nnunetDataset": "Dataset147_PANORAMA",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "parse2022",
+      "name": "parse2022",
+      "label": "parse2022",
+      "description": "Contrast-enhanced CT pulmonary angiography (dual-source 64-slice CT, Harbin Medical University) from the PARSE 2022 challenge (Pulmonary ARtery SEgmentation, MICCAI 2022) with segmentation of the pulmonary artery tree.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "pulmonary artery"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "pulmonary artery",
+          "key": "pulmonary artery"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "PARSE 2022 challenge rule agreement (signed for the DKFZ MIC division team; team use only, no redistribution)",
+      "repoId": "MIC-DKFZ/nnUNet_parse2022",
+      "revision": "1b30394595ec0d37d52631840e2839c4867c4c47",
+      "nnunetDataset": "Dataset110_Parse22",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "pddca",
+      "name": "pddca",
+      "label": "pddca",
+      "description": "Head and neck CT from the RTOG 0522 trial (TCIA Head-Neck Cetuximab collection) with organ-at-risk contours re-drawn by the PDDCA team (MICCAI 2015 Head and Neck Auto-Segmentation Challenge): brainstem, optic chiasm, mandible, left/right optic nerves, parotid and submandibular glands.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "brainstem",
+        "optic chiasm",
+        "mandible",
+        "left optic nerve",
+        "right optic nerve",
+        "left parotid gland",
+        "right parotid gland",
+        "left submandibular gland",
+        "right submandibular gland"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "brainstem",
+          "key": "BrainStem"
+        },
+        {
+          "index": 2,
+          "name": "optic chiasm",
+          "key": "Chiasm"
+        },
+        {
+          "index": 3,
+          "name": "mandible",
+          "key": "Mandible"
+        },
+        {
+          "index": 4,
+          "name": "left optic nerve",
+          "key": "OpticNerve_L"
+        },
+        {
+          "index": 5,
+          "name": "right optic nerve",
+          "key": "OpticNerve_R"
+        },
+        {
+          "index": 6,
+          "name": "left parotid gland",
+          "key": "Parotid_L"
+        },
+        {
+          "index": 7,
+          "name": "right parotid gland",
+          "key": "Parotid_R"
+        },
+        {
+          "index": 8,
+          "name": "left submandibular gland",
+          "key": "Submandibular_L"
+        },
+        {
+          "index": 9,
+          "name": "right submandibular gland",
+          "key": "Submandibular_R"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "mixed, see license_per_data_source",
+      "repoId": "MIC-DKFZ/nnUNet_pddca",
+      "revision": "5ae9d7916a1557bfdec2c67cbbd306a44b28ecfe",
+      "nnunetDataset": "Dataset111_PDDCA",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "promise12",
+      "name": "promise12",
+      "label": "promise12",
+      "description": "Transversal T2-weighted prostate MRI from the MICCAI 2012 PROMISE12 challenge (multi-center, multi-vendor, 1.5T and 3T, with and without endorectal coil) with whole-gland prostate segmentations.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MRI",
+      "category": "Segmentation",
+      "segments": [
+        "prostate (whole gland)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "prostate (whole gland)",
+          "key": "prostate"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "PROMISE12 data terms (research use, citation required)",
+      "repoId": "MIC-DKFZ/nnUNet_promise12",
+      "revision": "8e6f9aa59728997acb83f1969b4cb1d3dbd0b061",
+      "nnunetDataset": "Dataset024_Promise",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "ribfrac",
+      "name": "ribfrac",
+      "label": "ribfrac",
+      "description": "Chest-abdomen CT of the MICCAI 2020 RibFrac challenge with rib fracture segmentations: the 500 labeled cases (420 training and 80 validation cases of the challenge).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "rib fracture"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "rib fracture",
+          "key": "rib fracture"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "CC-BY-NC-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_ribfrac",
+      "revision": "326bc0f7edd730b705014c50e1165ae05c5e54ef",
+      "nnunetDataset": "Dataset015_RibFrac",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "segrap2023",
+      "name": "segrap2023",
+      "label": "segrap2023",
+      "description": "Non-contrast head and neck CT of the 120 training patients (nasopharyngeal carcinoma, Sichuan Cancer Hospital) of the SegRap2023 challenge, Task 1: 45 organs at risk encoded as the 54 non-overlapping sub-part labels of the official release (overlaps between neighbouring OARs, e.g.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "brain",
+        "brainstem",
+        "optic chiasm",
+        "left temporal lobe",
+        "right temporal lobe",
+        "overlap of left temporal lobe and left hippocampus",
+        "overlap of right temporal lobe and right hippocampus",
+        "left hippocampus",
+        "right hippocampus",
+        "left eye",
+        "right eye",
+        "left lens",
+        "right lens",
+        "left optic nerve",
+        "right optic nerve",
+        "left middle ear",
+        "right middle ear",
+        "left internal auditory canal",
+        "right internal auditory canal",
+        "overlap of left middle ear and left tympanic cavity",
+        "overlap of right middle ear and right tympanic cavity",
+        "left tympanic cavity",
+        "right tympanic cavity",
+        "overlap of left middle ear and left vestibule and semicircular canals",
+        "overlap of right middle ear and right vestibule and semicircular canals",
+        "left vestibule and semicircular canals",
+        "right vestibule and semicircular canals",
+        "left cochlea",
+        "right cochlea",
+        "overlap of left middle ear and left Eustachian tube bone",
+        "overlap of right middle ear and right Eustachian tube bone",
+        "left Eustachian tube bone",
+        "right Eustachian tube bone",
+        "pituitary gland",
+        "oral cavity",
+        "left mandible",
+        "right mandible",
+        "left submandibular gland",
+        "right submandibular gland",
+        "left parotid gland",
+        "right parotid gland",
+        "left mastoid",
+        "right mastoid",
+        "left temporomandibular joint",
+        "right temporomandibular joint",
+        "spinal cord",
+        "esophagus",
+        "larynx",
+        "glottic larynx",
+        "supraglottic larynx",
+        "overlap of larynx and pharyngeal constrictor muscle",
+        "pharyngeal constrictor muscle",
+        "thyroid gland",
+        "trachea"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "brain",
+          "key": "Brain"
+        },
+        {
+          "index": 2,
+          "name": "brainstem",
+          "key": "BrainStem"
+        },
+        {
+          "index": 3,
+          "name": "optic chiasm",
+          "key": "Chiasm"
+        },
+        {
+          "index": 4,
+          "name": "left temporal lobe",
+          "key": "TemporalLobe_L"
+        },
+        {
+          "index": 5,
+          "name": "right temporal lobe",
+          "key": "TemporalLobe_R"
+        },
+        {
+          "index": 6,
+          "name": "overlap of left temporal lobe and left hippocampus",
+          "key": "TemporalLobe_Hippocampus_OverLap_L"
+        },
+        {
+          "index": 7,
+          "name": "overlap of right temporal lobe and right hippocampus",
+          "key": "TemporalLobe_Hippocampus_OverLap_R"
+        },
+        {
+          "index": 8,
+          "name": "left hippocampus",
+          "key": "Hippocampus_L"
+        },
+        {
+          "index": 9,
+          "name": "right hippocampus",
+          "key": "Hippocampus_R"
+        },
+        {
+          "index": 10,
+          "name": "left eye",
+          "key": "Eye_L"
+        },
+        {
+          "index": 11,
+          "name": "right eye",
+          "key": "Eye_R"
+        },
+        {
+          "index": 12,
+          "name": "left lens",
+          "key": "Lens_L"
+        },
+        {
+          "index": 13,
+          "name": "right lens",
+          "key": "Lens_R"
+        },
+        {
+          "index": 14,
+          "name": "left optic nerve",
+          "key": "OpticNerve_L"
+        },
+        {
+          "index": 15,
+          "name": "right optic nerve",
+          "key": "OpticNerve_R"
+        },
+        {
+          "index": 16,
+          "name": "left middle ear",
+          "key": "MiddleEar_L"
+        },
+        {
+          "index": 17,
+          "name": "right middle ear",
+          "key": "MiddleEar_R"
+        },
+        {
+          "index": 18,
+          "name": "left internal auditory canal",
+          "key": "IAC_L"
+        },
+        {
+          "index": 19,
+          "name": "right internal auditory canal",
+          "key": "IAC_R"
+        },
+        {
+          "index": 20,
+          "name": "overlap of left middle ear and left tympanic cavity",
+          "key": "MiddleEar_TympanicCavity_OverLap_L"
+        },
+        {
+          "index": 21,
+          "name": "overlap of right middle ear and right tympanic cavity",
+          "key": "MiddleEar_TympanicCavity_OverLap_R"
+        },
+        {
+          "index": 22,
+          "name": "left tympanic cavity",
+          "key": "TympanicCavity_L"
+        },
+        {
+          "index": 23,
+          "name": "right tympanic cavity",
+          "key": "TympanicCavity_R"
+        },
+        {
+          "index": 24,
+          "name": "overlap of left middle ear and left vestibule and semicircular canals",
+          "key": "MiddleEar_VestibulSemi_OverLap_L"
+        },
+        {
+          "index": 25,
+          "name": "overlap of right middle ear and right vestibule and semicircular canals",
+          "key": "MiddleEar_VestibulSemi_OverLap_R"
+        },
+        {
+          "index": 26,
+          "name": "left vestibule and semicircular canals",
+          "key": "VestibulSemi_L"
+        },
+        {
+          "index": 27,
+          "name": "right vestibule and semicircular canals",
+          "key": "VestibulSemi_R"
+        },
+        {
+          "index": 28,
+          "name": "left cochlea",
+          "key": "Cochlea_L"
+        },
+        {
+          "index": 29,
+          "name": "right cochlea",
+          "key": "Cochlea_R"
+        },
+        {
+          "index": 30,
+          "name": "overlap of left middle ear and left Eustachian tube bone",
+          "key": "MiddleEar_ETbone_OverLap_L"
+        },
+        {
+          "index": 31,
+          "name": "overlap of right middle ear and right Eustachian tube bone",
+          "key": "MiddleEar_ETbone_OverLap_R"
+        },
+        {
+          "index": 32,
+          "name": "left Eustachian tube bone",
+          "key": "ETbone_L"
+        },
+        {
+          "index": 33,
+          "name": "right Eustachian tube bone",
+          "key": "ETbone_R"
+        },
+        {
+          "index": 34,
+          "name": "pituitary gland",
+          "key": "Pituitary"
+        },
+        {
+          "index": 35,
+          "name": "oral cavity",
+          "key": "OralCavity"
+        },
+        {
+          "index": 36,
+          "name": "left mandible",
+          "key": "Mandible_L"
+        },
+        {
+          "index": 37,
+          "name": "right mandible",
+          "key": "Mandible_R"
+        },
+        {
+          "index": 38,
+          "name": "left submandibular gland",
+          "key": "Submandibular_L"
+        },
+        {
+          "index": 39,
+          "name": "right submandibular gland",
+          "key": "Submandibular_R"
+        },
+        {
+          "index": 40,
+          "name": "left parotid gland",
+          "key": "Parotid_L"
+        },
+        {
+          "index": 41,
+          "name": "right parotid gland",
+          "key": "Parotid_R"
+        },
+        {
+          "index": 42,
+          "name": "left mastoid",
+          "key": "Mastoid_L"
+        },
+        {
+          "index": 43,
+          "name": "right mastoid",
+          "key": "Mastoid_R"
+        },
+        {
+          "index": 44,
+          "name": "left temporomandibular joint",
+          "key": "TMjoint_L"
+        },
+        {
+          "index": 45,
+          "name": "right temporomandibular joint",
+          "key": "TMjoint_R"
+        },
+        {
+          "index": 46,
+          "name": "spinal cord",
+          "key": "SpinalCord"
+        },
+        {
+          "index": 47,
+          "name": "esophagus",
+          "key": "Esophagus"
+        },
+        {
+          "index": 48,
+          "name": "larynx",
+          "key": "Larynx"
+        },
+        {
+          "index": 49,
+          "name": "glottic larynx",
+          "key": "Larynx_Glottic"
+        },
+        {
+          "index": 50,
+          "name": "supraglottic larynx",
+          "key": "Larynx_Supraglot"
+        },
+        {
+          "index": 51,
+          "name": "overlap of larynx and pharyngeal constrictor muscle",
+          "key": "Larynx_PharynxConst_OverLap"
+        },
+        {
+          "index": 52,
+          "name": "pharyngeal constrictor muscle",
+          "key": "PharynxConst"
+        },
+        {
+          "index": 53,
+          "name": "thyroid gland",
+          "key": "Thyroid"
+        },
+        {
+          "index": 54,
+          "name": "trachea",
+          "key": "Trachea"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "SegRap2023 data use agreement (End-User Agreement: scientific research only, no commercial use, no redistribution)",
+      "repoId": "MIC-DKFZ/nnUNet_segrap2023",
+      "revision": "92476bcd37d0d11ed690e6ff8ef5dde32bb670b5",
+      "nnunetDataset": "Dataset651_SegRap2023task1_onlyCT",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "segthor",
+      "name": "segthor",
+      "label": "segthor",
+      "description": "Thoracic CT (with or without IV contrast) of non-small cell lung cancer patients referred for radiotherapy at Centre Henri Becquerel, Rouen, from the SegTHOR challenge (ISBI 2019), with manual segmentation of four organs at risk: esophagus, heart, trachea and aorta.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "esophagus",
+        "heart",
+        "trachea",
+        "aorta"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "esophagus",
+          "key": "esophagus"
+        },
+        {
+          "index": 2,
+          "name": "heart",
+          "key": "heart"
+        },
+        {
+          "index": 3,
+          "name": "trachea",
+          "key": "trachea"
+        },
+        {
+          "index": 4,
+          "name": "aorta",
+          "key": "aorta"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "SegTHOR Data Use Agreement (research only, no redistribution, no commercial use)",
+      "repoId": "MIC-DKFZ/nnUNet_segthor",
+      "revision": "62fe12ada2848bf66b2d67bfa4c01d46f876fd7c",
+      "nnunetDataset": "Dataset055_SegTHOR",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "soft-tissue-sarcoma",
+      "name": "soft-tissue-sarcoma",
+      "label": "soft tissue sarcoma",
+      "description": "MRI of 51 patients with histologically proven soft-tissue sarcomas of the extremities from the TCIA Soft-tissue-Sarcoma collection (McGill University), with tumour mass (2) and peritumoral edema (1) labels converted from the RTSTRUCT contours GTV_Mass and GTV_Edema.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MR",
+      "category": "Segmentation",
+      "segments": [
+        "peritumoral edema",
+        "tumor mass"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "peritumoral edema",
+          "key": "edema"
+        },
+        {
+          "index": 2,
+          "name": "tumor mass",
+          "key": "mass"
+        }
+      ],
+      "weightsLicense": "CC-BY-3.0",
+      "dataLicense": "CC-BY-3.0",
+      "repoId": "MIC-DKFZ/nnUNet_soft-tissue-sarcoma",
+      "revision": "8a80a69f4efa242eb8b54886695a589c127bca39",
+      "nnunetDataset": "Dataset115_soft-tissue-sarcoma-mr",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "spider",
+      "name": "spider",
+      "label": "spider",
+      "description": "Sagittal lumbar spine MRI (T1, T2 and T2-SPACE series; 218 patients with low back pain from four Dutch hospitals) of the SPIDER dataset/challenge with segmentations of vertebrae, intervertebral discs and the spinal canal.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "MR",
+      "category": "Segmentation",
+      "segments": [
+        "vertebra 1 (counted from the bottom: vertebra 1 is the most caudal lumbar vertebra, usually L5)",
+        "vertebra 2 (counted from the bottom)",
+        "vertebra 3 (counted from the bottom)",
+        "vertebra 4 (counted from the bottom)",
+        "vertebra 5 (counted from the bottom)",
+        "vertebra 6 (counted from the bottom)",
+        "vertebra 7 (counted from the bottom)",
+        "vertebra 8 (counted from the bottom)",
+        "vertebra 9 (counted from the bottom)",
+        "spinal canal",
+        "disc below vertebra 1",
+        "disc below vertebra 2",
+        "disc below vertebra 3",
+        "disc below vertebra 4",
+        "disc below vertebra 5",
+        "disc below vertebra 6",
+        "disc below vertebra 7",
+        "disc below vertebra 8",
+        "disc below vertebra 9"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "vertebra 1 (counted from the bottom: vertebra 1 is the most caudal lumbar vertebra, usually L5)",
+          "key": "vertebra_1"
+        },
+        {
+          "index": 2,
+          "name": "vertebra 2 (counted from the bottom)",
+          "key": "vertebra_2"
+        },
+        {
+          "index": 3,
+          "name": "vertebra 3 (counted from the bottom)",
+          "key": "vertebra_3"
+        },
+        {
+          "index": 4,
+          "name": "vertebra 4 (counted from the bottom)",
+          "key": "vertebra_4"
+        },
+        {
+          "index": 5,
+          "name": "vertebra 5 (counted from the bottom)",
+          "key": "vertebra_5"
+        },
+        {
+          "index": 6,
+          "name": "vertebra 6 (counted from the bottom)",
+          "key": "vertebra_6"
+        },
+        {
+          "index": 7,
+          "name": "vertebra 7 (counted from the bottom)",
+          "key": "vertebra_7"
+        },
+        {
+          "index": 8,
+          "name": "vertebra 8 (counted from the bottom)",
+          "key": "vertebra_8"
+        },
+        {
+          "index": 9,
+          "name": "vertebra 9 (counted from the bottom)",
+          "key": "vertebra_9"
+        },
+        {
+          "index": 10,
+          "name": "spinal canal",
+          "key": "spinal_canal"
+        },
+        {
+          "index": 11,
+          "name": "disc below vertebra 1",
+          "key": "disc_1"
+        },
+        {
+          "index": 12,
+          "name": "disc below vertebra 2",
+          "key": "disc_2"
+        },
+        {
+          "index": 13,
+          "name": "disc below vertebra 3",
+          "key": "disc_3"
+        },
+        {
+          "index": 14,
+          "name": "disc below vertebra 4",
+          "key": "disc_4"
+        },
+        {
+          "index": 15,
+          "name": "disc below vertebra 5",
+          "key": "disc_5"
+        },
+        {
+          "index": 16,
+          "name": "disc below vertebra 6",
+          "key": "disc_6"
+        },
+        {
+          "index": 17,
+          "name": "disc below vertebra 7",
+          "key": "disc_7"
+        },
+        {
+          "index": 18,
+          "name": "disc below vertebra 8",
+          "key": "disc_8"
+        },
+        {
+          "index": 19,
+          "name": "disc below vertebra 9",
+          "key": "disc_9"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "CC-BY-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_spider",
+      "revision": "866f0d7f5374b6380e45bdbb04aee13126635989",
+      "nnunetDataset": "Dataset116_spider",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "tom500",
+      "name": "tom500",
+      "label": "tom500",
+      "description": "Orbital T2-weighted MRI of patients with thyroid eye disease (TOM500, Shanghai Ninth People's Hospital) with segmentations of nine orbital structures: five extraocular muscles, optic nerve, orbital fat, lacrimal gland and eyeball.",
+      "modalities": [
+        "MR"
+      ],
+      "channel": "T2w",
+      "category": "Segmentation",
+      "segments": [
+        "superior rectus",
+        "lateral rectus",
+        "medial rectus",
+        "inferior rectus",
+        "optic nerve",
+        "orbital fat",
+        "lacrimal gland",
+        "superior oblique",
+        "eyeball"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "superior rectus",
+          "key": "superior rectus"
+        },
+        {
+          "index": 2,
+          "name": "lateral rectus",
+          "key": "lateral rectus"
+        },
+        {
+          "index": 3,
+          "name": "medial rectus",
+          "key": "medial rectus"
+        },
+        {
+          "index": 4,
+          "name": "inferior rectus",
+          "key": "inferior rectus"
+        },
+        {
+          "index": 5,
+          "name": "optic nerve",
+          "key": "optic nerve"
+        },
+        {
+          "index": 6,
+          "name": "orbital fat",
+          "key": "orbital fat"
+        },
+        {
+          "index": 7,
+          "name": "lacrimal gland",
+          "key": "lacrimal gland"
+        },
+        {
+          "index": 8,
+          "name": "superior oblique",
+          "key": "superior oblique"
+        },
+        {
+          "index": 9,
+          "name": "eyeball",
+          "key": "eyeball"
+        }
+      ],
+      "weightsLicense": "CC0-1.0",
+      "dataLicense": "CC0-1.0",
+      "repoId": "MIC-DKFZ/nnUNet_tom500",
+      "revision": "0fa6af86285442ac7a56bd25d6f0bc15236ef880",
+      "nnunetDataset": "Dataset152_TOM500",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "toothfairy2",
+      "name": "toothfairy2",
+      "label": "toothfairy2",
+      "description": "Maxillofacial cone-beam CT (CBCT, 0.3 mm isotropic, HU-scaled) of the 480 training volumes of the ToothFairy2 challenge (MICCAI 2024, University of Modena and Reggio Emilia; set A 417 \"P\" volumes, set B 63 \"F\" volumes with larger field of view) with 42 classes: jaws, inferior alveolar canals, maxillary sinuses, pharynx, bridges, crowns, implants and all 32 teeth.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "Lower Jawbone",
+        "Upper Jawbone",
+        "Left Inferior Alveolar Canal",
+        "Right Inferior Alveolar Canal",
+        "Left Maxillary Sinus",
+        "Right Maxillary Sinus",
+        "Pharynx",
+        "Bridge",
+        "Crown",
+        "Implant",
+        "Upper Right Central Incisor",
+        "Upper Right Lateral Incisor",
+        "Upper Right Canine",
+        "Upper Right First Premolar",
+        "Upper Right Second Premolar",
+        "Upper Right First Molar",
+        "Upper Right Second Molar",
+        "Upper Right Third Molar (Wisdom Tooth)",
+        "Upper Left Central Incisor",
+        "Upper Left Lateral Incisor",
+        "Upper Left Canine",
+        "Upper Left First Premolar",
+        "Upper Left Second Premolar",
+        "Upper Left First Molar",
+        "Upper Left Second Molar",
+        "Upper Left Third Molar (Wisdom Tooth)",
+        "Lower Left Central Incisor",
+        "Lower Left Lateral Incisor",
+        "Lower Left Canine",
+        "Lower Left First Premolar",
+        "Lower Left Second Premolar",
+        "Lower Left First Molar",
+        "Lower Left Second Molar",
+        "Lower Left Third Molar (Wisdom Tooth)",
+        "Lower Right Central Incisor",
+        "Lower Right Lateral Incisor",
+        "Lower Right Canine",
+        "Lower Right First Premolar",
+        "Lower Right Second Premolar",
+        "Lower Right First Molar",
+        "Lower Right Second Molar",
+        "Lower Right Third Molar (Wisdom Tooth)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "Lower Jawbone",
+          "key": "Lower Jawbone"
+        },
+        {
+          "index": 2,
+          "name": "Upper Jawbone",
+          "key": "Upper Jawbone"
+        },
+        {
+          "index": 3,
+          "name": "Left Inferior Alveolar Canal",
+          "key": "Left Inferior Alveolar Canal"
+        },
+        {
+          "index": 4,
+          "name": "Right Inferior Alveolar Canal",
+          "key": "Right Inferior Alveolar Canal"
+        },
+        {
+          "index": 5,
+          "name": "Left Maxillary Sinus",
+          "key": "Left Maxillary Sinus"
+        },
+        {
+          "index": 6,
+          "name": "Right Maxillary Sinus",
+          "key": "Right Maxillary Sinus"
+        },
+        {
+          "index": 7,
+          "name": "Pharynx",
+          "key": "Pharynx"
+        },
+        {
+          "index": 8,
+          "name": "Bridge",
+          "key": "Bridge"
+        },
+        {
+          "index": 9,
+          "name": "Crown",
+          "key": "Crown"
+        },
+        {
+          "index": 10,
+          "name": "Implant",
+          "key": "Implant"
+        },
+        {
+          "index": 11,
+          "name": "Upper Right Central Incisor",
+          "key": "Upper Right Central Incisor"
+        },
+        {
+          "index": 12,
+          "name": "Upper Right Lateral Incisor",
+          "key": "Upper Right Lateral Incisor"
+        },
+        {
+          "index": 13,
+          "name": "Upper Right Canine",
+          "key": "Upper Right Canine"
+        },
+        {
+          "index": 14,
+          "name": "Upper Right First Premolar",
+          "key": "Upper Right First Premolar"
+        },
+        {
+          "index": 15,
+          "name": "Upper Right Second Premolar",
+          "key": "Upper Right Second Premolar"
+        },
+        {
+          "index": 16,
+          "name": "Upper Right First Molar",
+          "key": "Upper Right First Molar"
+        },
+        {
+          "index": 17,
+          "name": "Upper Right Second Molar",
+          "key": "Upper Right Second Molar"
+        },
+        {
+          "index": 18,
+          "name": "Upper Right Third Molar (Wisdom Tooth)",
+          "key": "Upper Right Third Molar (Wisdom Tooth)"
+        },
+        {
+          "index": 19,
+          "name": "Upper Left Central Incisor",
+          "key": "Upper Left Central Incisor"
+        },
+        {
+          "index": 20,
+          "name": "Upper Left Lateral Incisor",
+          "key": "Upper Left Lateral Incisor"
+        },
+        {
+          "index": 21,
+          "name": "Upper Left Canine",
+          "key": "Upper Left Canine"
+        },
+        {
+          "index": 22,
+          "name": "Upper Left First Premolar",
+          "key": "Upper Left First Premolar"
+        },
+        {
+          "index": 23,
+          "name": "Upper Left Second Premolar",
+          "key": "Upper Left Second Premolar"
+        },
+        {
+          "index": 24,
+          "name": "Upper Left First Molar",
+          "key": "Upper Left First Molar"
+        },
+        {
+          "index": 25,
+          "name": "Upper Left Second Molar",
+          "key": "Upper Left Second Molar"
+        },
+        {
+          "index": 26,
+          "name": "Upper Left Third Molar (Wisdom Tooth)",
+          "key": "Upper Left Third Molar (Wisdom Tooth)"
+        },
+        {
+          "index": 27,
+          "name": "Lower Left Central Incisor",
+          "key": "Lower Left Central Incisor"
+        },
+        {
+          "index": 28,
+          "name": "Lower Left Lateral Incisor",
+          "key": "Lower Left Lateral Incisor"
+        },
+        {
+          "index": 29,
+          "name": "Lower Left Canine",
+          "key": "Lower Left Canine"
+        },
+        {
+          "index": 30,
+          "name": "Lower Left First Premolar",
+          "key": "Lower Left First Premolar"
+        },
+        {
+          "index": 31,
+          "name": "Lower Left Second Premolar",
+          "key": "Lower Left Second Premolar"
+        },
+        {
+          "index": 32,
+          "name": "Lower Left First Molar",
+          "key": "Lower Left First Molar"
+        },
+        {
+          "index": 33,
+          "name": "Lower Left Second Molar",
+          "key": "Lower Left Second Molar"
+        },
+        {
+          "index": 34,
+          "name": "Lower Left Third Molar (Wisdom Tooth)",
+          "key": "Lower Left Third Molar (Wisdom Tooth)"
+        },
+        {
+          "index": 35,
+          "name": "Lower Right Central Incisor",
+          "key": "Lower Right Central Incisor"
+        },
+        {
+          "index": 36,
+          "name": "Lower Right Lateral Incisor",
+          "key": "Lower Right Lateral Incisor"
+        },
+        {
+          "index": 37,
+          "name": "Lower Right Canine",
+          "key": "Lower Right Canine"
+        },
+        {
+          "index": 38,
+          "name": "Lower Right First Premolar",
+          "key": "Lower Right First Premolar"
+        },
+        {
+          "index": 39,
+          "name": "Lower Right Second Premolar",
+          "key": "Lower Right Second Premolar"
+        },
+        {
+          "index": 40,
+          "name": "Lower Right First Molar",
+          "key": "Lower Right First Molar"
+        },
+        {
+          "index": 41,
+          "name": "Lower Right Second Molar",
+          "key": "Lower Right Second Molar"
+        },
+        {
+          "index": 42,
+          "name": "Lower Right Third Molar (Wisdom Tooth)",
+          "key": "Lower Right Third Molar (Wisdom Tooth)"
+        }
+      ],
+      "weightsLicense": "CC-BY-SA-4.0",
+      "dataLicense": "CC-BY-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_toothfairy2",
+      "revision": "226b649cce81c3c1d3c85f17b0fae379e86f1f80",
+      "nnunetDataset": "Dataset119_ToothFairy2_All",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "toothfairy3",
+      "name": "toothfairy3",
+      "label": "toothfairy3",
+      "description": "Maxillofacial cone-beam CT (CBCT, 0.3 mm isotropic, HU) of the 532 training volumes of the ToothFairy3 challenge (ODIN2025 at MICCAI 2025, University of Modena and Reggio Emilia; sets A/B = ToothFairy2 volumes, set C = 52 new volumes from a different scanner) with 77 classes: jaws, inferior alveolar, incisive and lingual canals, maxillary sinuses, pharynx, bridges, crowns, implants, all 32 teeth and their pulps.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CBCT",
+      "category": "Segmentation",
+      "segments": [
+        "Lower Jawbone",
+        "Upper Jawbone",
+        "Left Inferior Alveolar Canal",
+        "Right Inferior Alveolar Canal",
+        "Left Maxillary Sinus",
+        "Right Maxillary Sinus",
+        "Pharynx",
+        "Bridge",
+        "Crown",
+        "Implant",
+        "Upper Right Central Incisor",
+        "Upper Right Lateral Incisor",
+        "Upper Right Canine",
+        "Upper Right First Premolar",
+        "Upper Right Second Premolar",
+        "Upper Right First Molar",
+        "Upper Right Second Molar",
+        "Upper Right Third Molar (Wisdom Tooth)",
+        "Upper Left Central Incisor",
+        "Upper Left Lateral Incisor",
+        "Upper Left Canine",
+        "Upper Left First Premolar",
+        "Upper Left Second Premolar",
+        "Upper Left First Molar",
+        "Upper Left Second Molar",
+        "Upper Left Third Molar (Wisdom Tooth)",
+        "Lower Left Central Incisor",
+        "Lower Left Lateral Incisor",
+        "Lower Left Canine",
+        "Lower Left First Premolar",
+        "Lower Left Second Premolar",
+        "Lower Left First Molar",
+        "Lower Left Second Molar",
+        "Lower Left Third Molar (Wisdom Tooth)",
+        "Lower Right Central Incisor",
+        "Lower Right Lateral Incisor",
+        "Lower Right Canine",
+        "Lower Right First Premolar",
+        "Lower Right Second Premolar",
+        "Lower Right First Molar",
+        "Lower Right Second Molar",
+        "Lower Right Third Molar (Wisdom Tooth)",
+        "Left Mandibular Incisive Canal",
+        "Right Mandibular Incisive Canal",
+        "Lingual Canal",
+        "Upper Right Central Incisor Pulp",
+        "Upper Right Lateral Incisor Pulp",
+        "Upper Right Canine Pulp",
+        "Upper Right First Premolar Pulp",
+        "Upper Right Second Premolar Pulp",
+        "Upper Right First Molar Pulp",
+        "Upper Right Second Molar Pulp",
+        "Upper Right Third Molar (Wisdom Tooth) Pulp",
+        "Upper Left Central Incisor Pulp",
+        "Upper Left Lateral Incisor Pulp",
+        "Upper Left Canine Pulp",
+        "Upper Left First Premolar Pulp",
+        "Upper Left Second Premolar Pulp",
+        "Upper Left First Molar Pulp",
+        "Upper Left Second Molar Pulp",
+        "Upper Left Third Molar (Wisdom Tooth) Pulp",
+        "Lower Left Central Incisor Pulp",
+        "Lower Left Lateral Incisor Pulp",
+        "Lower Left Canine Pulp",
+        "Lower Left First Premolar Pulp",
+        "Lower Left Second Premolar Pulp",
+        "Lower Left First Molar Pulp",
+        "Lower Left Second Molar Pulp",
+        "Lower Left Third Molar (Wisdom Tooth) Pulp",
+        "Lower Right Central Incisor Pulp",
+        "Lower Right Lateral Incisor Pulp",
+        "Lower Right Canine Pulp",
+        "Lower Right First Premolar Pulp",
+        "Lower Right Second Premolar Pulp",
+        "Lower Right First Molar Pulp",
+        "Lower Right Second Molar Pulp",
+        "Lower Right Third Molar (Wisdom Tooth) Pulp"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "Lower Jawbone",
+          "key": "Lower Jawbone"
+        },
+        {
+          "index": 2,
+          "name": "Upper Jawbone",
+          "key": "Upper Jawbone"
+        },
+        {
+          "index": 3,
+          "name": "Left Inferior Alveolar Canal",
+          "key": "Left Inferior Alveolar Canal"
+        },
+        {
+          "index": 4,
+          "name": "Right Inferior Alveolar Canal",
+          "key": "Right Inferior Alveolar Canal"
+        },
+        {
+          "index": 5,
+          "name": "Left Maxillary Sinus",
+          "key": "Left Maxillary Sinus"
+        },
+        {
+          "index": 6,
+          "name": "Right Maxillary Sinus",
+          "key": "Right Maxillary Sinus"
+        },
+        {
+          "index": 7,
+          "name": "Pharynx",
+          "key": "Pharynx"
+        },
+        {
+          "index": 8,
+          "name": "Bridge",
+          "key": "Bridge"
+        },
+        {
+          "index": 9,
+          "name": "Crown",
+          "key": "Crown"
+        },
+        {
+          "index": 10,
+          "name": "Implant",
+          "key": "Implant"
+        },
+        {
+          "index": 11,
+          "name": "Upper Right Central Incisor",
+          "key": "Upper Right Central Incisor"
+        },
+        {
+          "index": 12,
+          "name": "Upper Right Lateral Incisor",
+          "key": "Upper Right Lateral Incisor"
+        },
+        {
+          "index": 13,
+          "name": "Upper Right Canine",
+          "key": "Upper Right Canine"
+        },
+        {
+          "index": 14,
+          "name": "Upper Right First Premolar",
+          "key": "Upper Right First Premolar"
+        },
+        {
+          "index": 15,
+          "name": "Upper Right Second Premolar",
+          "key": "Upper Right Second Premolar"
+        },
+        {
+          "index": 16,
+          "name": "Upper Right First Molar",
+          "key": "Upper Right First Molar"
+        },
+        {
+          "index": 17,
+          "name": "Upper Right Second Molar",
+          "key": "Upper Right Second Molar"
+        },
+        {
+          "index": 18,
+          "name": "Upper Right Third Molar (Wisdom Tooth)",
+          "key": "Upper Right Third Molar (Wisdom Tooth)"
+        },
+        {
+          "index": 19,
+          "name": "Upper Left Central Incisor",
+          "key": "Upper Left Central Incisor"
+        },
+        {
+          "index": 20,
+          "name": "Upper Left Lateral Incisor",
+          "key": "Upper Left Lateral Incisor"
+        },
+        {
+          "index": 21,
+          "name": "Upper Left Canine",
+          "key": "Upper Left Canine"
+        },
+        {
+          "index": 22,
+          "name": "Upper Left First Premolar",
+          "key": "Upper Left First Premolar"
+        },
+        {
+          "index": 23,
+          "name": "Upper Left Second Premolar",
+          "key": "Upper Left Second Premolar"
+        },
+        {
+          "index": 24,
+          "name": "Upper Left First Molar",
+          "key": "Upper Left First Molar"
+        },
+        {
+          "index": 25,
+          "name": "Upper Left Second Molar",
+          "key": "Upper Left Second Molar"
+        },
+        {
+          "index": 26,
+          "name": "Upper Left Third Molar (Wisdom Tooth)",
+          "key": "Upper Left Third Molar (Wisdom Tooth)"
+        },
+        {
+          "index": 27,
+          "name": "Lower Left Central Incisor",
+          "key": "Lower Left Central Incisor"
+        },
+        {
+          "index": 28,
+          "name": "Lower Left Lateral Incisor",
+          "key": "Lower Left Lateral Incisor"
+        },
+        {
+          "index": 29,
+          "name": "Lower Left Canine",
+          "key": "Lower Left Canine"
+        },
+        {
+          "index": 30,
+          "name": "Lower Left First Premolar",
+          "key": "Lower Left First Premolar"
+        },
+        {
+          "index": 31,
+          "name": "Lower Left Second Premolar",
+          "key": "Lower Left Second Premolar"
+        },
+        {
+          "index": 32,
+          "name": "Lower Left First Molar",
+          "key": "Lower Left First Molar"
+        },
+        {
+          "index": 33,
+          "name": "Lower Left Second Molar",
+          "key": "Lower Left Second Molar"
+        },
+        {
+          "index": 34,
+          "name": "Lower Left Third Molar (Wisdom Tooth)",
+          "key": "Lower Left Third Molar (Wisdom Tooth)"
+        },
+        {
+          "index": 35,
+          "name": "Lower Right Central Incisor",
+          "key": "Lower Right Central Incisor"
+        },
+        {
+          "index": 36,
+          "name": "Lower Right Lateral Incisor",
+          "key": "Lower Right Lateral Incisor"
+        },
+        {
+          "index": 37,
+          "name": "Lower Right Canine",
+          "key": "Lower Right Canine"
+        },
+        {
+          "index": 38,
+          "name": "Lower Right First Premolar",
+          "key": "Lower Right First Premolar"
+        },
+        {
+          "index": 39,
+          "name": "Lower Right Second Premolar",
+          "key": "Lower Right Second Premolar"
+        },
+        {
+          "index": 40,
+          "name": "Lower Right First Molar",
+          "key": "Lower Right First Molar"
+        },
+        {
+          "index": 41,
+          "name": "Lower Right Second Molar",
+          "key": "Lower Right Second Molar"
+        },
+        {
+          "index": 42,
+          "name": "Lower Right Third Molar (Wisdom Tooth)",
+          "key": "Lower Right Third Molar (Wisdom Tooth)"
+        },
+        {
+          "index": 43,
+          "name": "Left Mandibular Incisive Canal",
+          "key": "Left Mandibular Incisive Canal"
+        },
+        {
+          "index": 44,
+          "name": "Right Mandibular Incisive Canal",
+          "key": "Right Mandibular Incisive Canal"
+        },
+        {
+          "index": 45,
+          "name": "Lingual Canal",
+          "key": "Lingual Canal"
+        },
+        {
+          "index": 46,
+          "name": "Upper Right Central Incisor Pulp",
+          "key": "Upper Right Central Incisor Pulp"
+        },
+        {
+          "index": 47,
+          "name": "Upper Right Lateral Incisor Pulp",
+          "key": "Upper Right Lateral Incisor Pulp"
+        },
+        {
+          "index": 48,
+          "name": "Upper Right Canine Pulp",
+          "key": "Upper Right Canine Pulp"
+        },
+        {
+          "index": 49,
+          "name": "Upper Right First Premolar Pulp",
+          "key": "Upper Right First Premolar Pulp"
+        },
+        {
+          "index": 50,
+          "name": "Upper Right Second Premolar Pulp",
+          "key": "Upper Right Second Premolar Pulp"
+        },
+        {
+          "index": 51,
+          "name": "Upper Right First Molar Pulp",
+          "key": "Upper Right First Molar Pulp"
+        },
+        {
+          "index": 52,
+          "name": "Upper Right Second Molar Pulp",
+          "key": "Upper Right Second Molar Pulp"
+        },
+        {
+          "index": 53,
+          "name": "Upper Right Third Molar (Wisdom Tooth) Pulp",
+          "key": "Upper Right Third Molar (Wisdom Tooth) Pulp"
+        },
+        {
+          "index": 54,
+          "name": "Upper Left Central Incisor Pulp",
+          "key": "Upper Left Central Incisor Pulp"
+        },
+        {
+          "index": 55,
+          "name": "Upper Left Lateral Incisor Pulp",
+          "key": "Upper Left Lateral Incisor Pulp"
+        },
+        {
+          "index": 56,
+          "name": "Upper Left Canine Pulp",
+          "key": "Upper Left Canine Pulp"
+        },
+        {
+          "index": 57,
+          "name": "Upper Left First Premolar Pulp",
+          "key": "Upper Left First Premolar Pulp"
+        },
+        {
+          "index": 58,
+          "name": "Upper Left Second Premolar Pulp",
+          "key": "Upper Left Second Premolar Pulp"
+        },
+        {
+          "index": 59,
+          "name": "Upper Left First Molar Pulp",
+          "key": "Upper Left First Molar Pulp"
+        },
+        {
+          "index": 60,
+          "name": "Upper Left Second Molar Pulp",
+          "key": "Upper Left Second Molar Pulp"
+        },
+        {
+          "index": 61,
+          "name": "Upper Left Third Molar (Wisdom Tooth) Pulp",
+          "key": "Upper Left Third Molar (Wisdom Tooth) Pulp"
+        },
+        {
+          "index": 62,
+          "name": "Lower Left Central Incisor Pulp",
+          "key": "Lower Left Central Incisor Pulp"
+        },
+        {
+          "index": 63,
+          "name": "Lower Left Lateral Incisor Pulp",
+          "key": "Lower Left Lateral Incisor Pulp"
+        },
+        {
+          "index": 64,
+          "name": "Lower Left Canine Pulp",
+          "key": "Lower Left Canine Pulp"
+        },
+        {
+          "index": 65,
+          "name": "Lower Left First Premolar Pulp",
+          "key": "Lower Left First Premolar Pulp"
+        },
+        {
+          "index": 66,
+          "name": "Lower Left Second Premolar Pulp",
+          "key": "Lower Left Second Premolar Pulp"
+        },
+        {
+          "index": 67,
+          "name": "Lower Left First Molar Pulp",
+          "key": "Lower Left First Molar Pulp"
+        },
+        {
+          "index": 68,
+          "name": "Lower Left Second Molar Pulp",
+          "key": "Lower Left Second Molar Pulp"
+        },
+        {
+          "index": 69,
+          "name": "Lower Left Third Molar (Wisdom Tooth) Pulp",
+          "key": "Lower Left Third Molar (Wisdom Tooth) Pulp"
+        },
+        {
+          "index": 70,
+          "name": "Lower Right Central Incisor Pulp",
+          "key": "Lower Right Central Incisor Pulp"
+        },
+        {
+          "index": 71,
+          "name": "Lower Right Lateral Incisor Pulp",
+          "key": "Lower Right Lateral Incisor Pulp"
+        },
+        {
+          "index": 72,
+          "name": "Lower Right Canine Pulp",
+          "key": "Lower Right Canine Pulp"
+        },
+        {
+          "index": 73,
+          "name": "Lower Right First Premolar Pulp",
+          "key": "Lower Right First Premolar Pulp"
+        },
+        {
+          "index": 74,
+          "name": "Lower Right Second Premolar Pulp",
+          "key": "Lower Right Second Premolar Pulp"
+        },
+        {
+          "index": 75,
+          "name": "Lower Right First Molar Pulp",
+          "key": "Lower Right First Molar Pulp"
+        },
+        {
+          "index": 76,
+          "name": "Lower Right Second Molar Pulp",
+          "key": "Lower Right Second Molar Pulp"
+        },
+        {
+          "index": 77,
+          "name": "Lower Right Third Molar (Wisdom Tooth) Pulp",
+          "key": "Lower Right Third Molar (Wisdom Tooth) Pulp"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-NC-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_toothfairy3",
+      "revision": "ef35bd4739a4e2e90130355b6f9b1a559016b7a3",
+      "nnunetDataset": "Dataset192_ToothFairy3",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "topcow2024",
+      "name": "topcow2024",
+      "label": "topcow2024",
+      "description": "Multiclass segmentation of 13 Circle of Willis vessel components (BA, PCAs, ICAs, MCAs, Pcoms, Acom, ACAs, 3rd-A2) in brain CT angiography and MR angiography.",
+      "modalities": [
+        "CT",
+        "MR"
+      ],
+      "channel": "MRA/CTA",
+      "category": "Segmentation",
+      "segments": [
+        "basilar artery",
+        "right posterior cerebral artery",
+        "left posterior cerebral artery",
+        "right internal carotid artery",
+        "right middle cerebral artery",
+        "left internal carotid artery",
+        "left middle cerebral artery",
+        "right posterior communicating artery",
+        "left posterior communicating artery",
+        "anterior communicating artery",
+        "right anterior cerebral artery",
+        "left anterior cerebral artery",
+        "third A2 segment (accessory anterior cerebral artery)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "basilar artery",
+          "key": "BA"
+        },
+        {
+          "index": 2,
+          "name": "right posterior cerebral artery",
+          "key": "R-PCA"
+        },
+        {
+          "index": 3,
+          "name": "left posterior cerebral artery",
+          "key": "L-PCA"
+        },
+        {
+          "index": 4,
+          "name": "right internal carotid artery",
+          "key": "R-ICA"
+        },
+        {
+          "index": 5,
+          "name": "right middle cerebral artery",
+          "key": "R-MCA"
+        },
+        {
+          "index": 6,
+          "name": "left internal carotid artery",
+          "key": "L-ICA"
+        },
+        {
+          "index": 7,
+          "name": "left middle cerebral artery",
+          "key": "L-MCA"
+        },
+        {
+          "index": 8,
+          "name": "right posterior communicating artery",
+          "key": "R-Pcom"
+        },
+        {
+          "index": 9,
+          "name": "left posterior communicating artery",
+          "key": "L-Pcom"
+        },
+        {
+          "index": 10,
+          "name": "anterior communicating artery",
+          "key": "Acom"
+        },
+        {
+          "index": 11,
+          "name": "right anterior cerebral artery",
+          "key": "R-ACA"
+        },
+        {
+          "index": 12,
+          "name": "left anterior cerebral artery",
+          "key": "L-ACA"
+        },
+        {
+          "index": 13,
+          "name": "third A2 segment (accessory anterior cerebral artery)",
+          "key": "3rd-A2"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "opendata.swiss terms: open use, must provide the source, commercial use requires permission of the data owner",
+      "repoId": "MIC-DKFZ/nnUNet_topcow2024",
+      "revision": "081fab12cb7874103edf10826ecbf3ce318366e9",
+      "nnunetDataset": "Dataset244_TopCoW24",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "totalsegmentator-ct",
+      "name": "totalsegmentator-ct",
+      "label": "totalsegmentator ct",
+      "description": "Preliminary model, to be replaced by a newer version.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "spleen",
+        "kidney right",
+        "kidney left",
+        "gallbladder",
+        "liver",
+        "stomach",
+        "pancreas",
+        "adrenal gland right",
+        "adrenal gland left",
+        "lung upper lobe left",
+        "lung lower lobe left",
+        "lung upper lobe right",
+        "lung middle lobe right",
+        "lung lower lobe right",
+        "esophagus",
+        "trachea",
+        "thyroid gland",
+        "small bowel",
+        "duodenum",
+        "colon",
+        "urinary bladder",
+        "prostate",
+        "kidney cyst left",
+        "kidney cyst right",
+        "sacrum",
+        "vertebra L6",
+        "vertebra L5",
+        "vertebra L4",
+        "vertebra L3",
+        "vertebra L2",
+        "vertebra L1",
+        "vertebra T12",
+        "vertebra T11",
+        "vertebra T10",
+        "vertebra T9",
+        "vertebra T8",
+        "vertebra T7",
+        "vertebra T6",
+        "vertebra T5",
+        "vertebra T4",
+        "vertebra T3",
+        "vertebra T2",
+        "vertebra T1",
+        "vertebra C7",
+        "vertebra C6",
+        "vertebra C5",
+        "vertebra C4",
+        "vertebra C3",
+        "vertebra C2",
+        "vertebra C1",
+        "heart",
+        "aorta",
+        "pulmonary vein",
+        "brachiocephalic trunk",
+        "subclavian artery right",
+        "subclavian artery left",
+        "common carotid artery right",
+        "common carotid artery left",
+        "brachiocephalic vein left",
+        "brachiocephalic vein right",
+        "atrial appendage left",
+        "superior vena cava",
+        "inferior vena cava",
+        "portal vein and splenic vein",
+        "iliac artery left",
+        "iliac artery right",
+        "iliac vein left",
+        "iliac vein right",
+        "humerus left",
+        "humerus right",
+        "scapula left",
+        "scapula right",
+        "clavicle left",
+        "clavicle right",
+        "femur left",
+        "femur right",
+        "hip left",
+        "hip right",
+        "spinal cord",
+        "gluteus maximus left",
+        "gluteus maximus right",
+        "gluteus medius left",
+        "gluteus medius right",
+        "gluteus minimus left",
+        "gluteus minimus right",
+        "autochthonous back muscles left",
+        "autochthonous back muscles right",
+        "iliopsoas left",
+        "iliopsoas right",
+        "brain",
+        "skull",
+        "rib left 1",
+        "rib left 2",
+        "rib left 3",
+        "rib left 4",
+        "rib left 5",
+        "rib left 6",
+        "rib left 7",
+        "rib left 8",
+        "rib left 9",
+        "rib left 10",
+        "rib left 11",
+        "rib left 12",
+        "rib right 1",
+        "rib right 2",
+        "rib right 3",
+        "rib right 4",
+        "rib right 5",
+        "rib right 6",
+        "rib right 7",
+        "rib right 8",
+        "rib right 9",
+        "rib right 10",
+        "rib right 11",
+        "rib right 12",
+        "sternum",
+        "costal cartilages"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "spleen",
+          "key": "spleen"
+        },
+        {
+          "index": 2,
+          "name": "kidney right",
+          "key": "kidney_right"
+        },
+        {
+          "index": 3,
+          "name": "kidney left",
+          "key": "kidney_left"
+        },
+        {
+          "index": 4,
+          "name": "gallbladder",
+          "key": "gallbladder"
+        },
+        {
+          "index": 5,
+          "name": "liver",
+          "key": "liver"
+        },
+        {
+          "index": 6,
+          "name": "stomach",
+          "key": "stomach"
+        },
+        {
+          "index": 7,
+          "name": "pancreas",
+          "key": "pancreas"
+        },
+        {
+          "index": 8,
+          "name": "adrenal gland right",
+          "key": "adrenal_gland_right"
+        },
+        {
+          "index": 9,
+          "name": "adrenal gland left",
+          "key": "adrenal_gland_left"
+        },
+        {
+          "index": 10,
+          "name": "lung upper lobe left",
+          "key": "lung_upper_lobe_left"
+        },
+        {
+          "index": 11,
+          "name": "lung lower lobe left",
+          "key": "lung_lower_lobe_left"
+        },
+        {
+          "index": 12,
+          "name": "lung upper lobe right",
+          "key": "lung_upper_lobe_right"
+        },
+        {
+          "index": 13,
+          "name": "lung middle lobe right",
+          "key": "lung_middle_lobe_right"
+        },
+        {
+          "index": 14,
+          "name": "lung lower lobe right",
+          "key": "lung_lower_lobe_right"
+        },
+        {
+          "index": 15,
+          "name": "esophagus",
+          "key": "esophagus"
+        },
+        {
+          "index": 16,
+          "name": "trachea",
+          "key": "trachea"
+        },
+        {
+          "index": 17,
+          "name": "thyroid gland",
+          "key": "thyroid_gland"
+        },
+        {
+          "index": 18,
+          "name": "small bowel",
+          "key": "small_bowel"
+        },
+        {
+          "index": 19,
+          "name": "duodenum",
+          "key": "duodenum"
+        },
+        {
+          "index": 20,
+          "name": "colon",
+          "key": "colon"
+        },
+        {
+          "index": 21,
+          "name": "urinary bladder",
+          "key": "urinary_bladder"
+        },
+        {
+          "index": 22,
+          "name": "prostate",
+          "key": "prostate"
+        },
+        {
+          "index": 23,
+          "name": "kidney cyst left",
+          "key": "kidney_cyst_left"
+        },
+        {
+          "index": 24,
+          "name": "kidney cyst right",
+          "key": "kidney_cyst_right"
+        },
+        {
+          "index": 25,
+          "name": "sacrum",
+          "key": "sacrum"
+        },
+        {
+          "index": 26,
+          "name": "vertebra L6",
+          "key": "vertebrae_L6"
+        },
+        {
+          "index": 27,
+          "name": "vertebra L5",
+          "key": "vertebrae_L5"
+        },
+        {
+          "index": 28,
+          "name": "vertebra L4",
+          "key": "vertebrae_L4"
+        },
+        {
+          "index": 29,
+          "name": "vertebra L3",
+          "key": "vertebrae_L3"
+        },
+        {
+          "index": 30,
+          "name": "vertebra L2",
+          "key": "vertebrae_L2"
+        },
+        {
+          "index": 31,
+          "name": "vertebra L1",
+          "key": "vertebrae_L1"
+        },
+        {
+          "index": 32,
+          "name": "vertebra T12",
+          "key": "vertebrae_T12"
+        },
+        {
+          "index": 33,
+          "name": "vertebra T11",
+          "key": "vertebrae_T11"
+        },
+        {
+          "index": 34,
+          "name": "vertebra T10",
+          "key": "vertebrae_T10"
+        },
+        {
+          "index": 35,
+          "name": "vertebra T9",
+          "key": "vertebrae_T9"
+        },
+        {
+          "index": 36,
+          "name": "vertebra T8",
+          "key": "vertebrae_T8"
+        },
+        {
+          "index": 37,
+          "name": "vertebra T7",
+          "key": "vertebrae_T7"
+        },
+        {
+          "index": 38,
+          "name": "vertebra T6",
+          "key": "vertebrae_T6"
+        },
+        {
+          "index": 39,
+          "name": "vertebra T5",
+          "key": "vertebrae_T5"
+        },
+        {
+          "index": 40,
+          "name": "vertebra T4",
+          "key": "vertebrae_T4"
+        },
+        {
+          "index": 41,
+          "name": "vertebra T3",
+          "key": "vertebrae_T3"
+        },
+        {
+          "index": 42,
+          "name": "vertebra T2",
+          "key": "vertebrae_T2"
+        },
+        {
+          "index": 43,
+          "name": "vertebra T1",
+          "key": "vertebrae_T1"
+        },
+        {
+          "index": 44,
+          "name": "vertebra C7",
+          "key": "vertebrae_C7"
+        },
+        {
+          "index": 45,
+          "name": "vertebra C6",
+          "key": "vertebrae_C6"
+        },
+        {
+          "index": 46,
+          "name": "vertebra C5",
+          "key": "vertebrae_C5"
+        },
+        {
+          "index": 47,
+          "name": "vertebra C4",
+          "key": "vertebrae_C4"
+        },
+        {
+          "index": 48,
+          "name": "vertebra C3",
+          "key": "vertebrae_C3"
+        },
+        {
+          "index": 49,
+          "name": "vertebra C2",
+          "key": "vertebrae_C2"
+        },
+        {
+          "index": 50,
+          "name": "vertebra C1",
+          "key": "vertebrae_C1"
+        },
+        {
+          "index": 51,
+          "name": "heart",
+          "key": "heart"
+        },
+        {
+          "index": 52,
+          "name": "aorta",
+          "key": "aorta"
+        },
+        {
+          "index": 53,
+          "name": "pulmonary vein",
+          "key": "pulmonary_vein"
+        },
+        {
+          "index": 54,
+          "name": "brachiocephalic trunk",
+          "key": "brachiocephalic_trunk"
+        },
+        {
+          "index": 55,
+          "name": "subclavian artery right",
+          "key": "subclavian_artery_right"
+        },
+        {
+          "index": 56,
+          "name": "subclavian artery left",
+          "key": "subclavian_artery_left"
+        },
+        {
+          "index": 57,
+          "name": "common carotid artery right",
+          "key": "common_carotid_artery_right"
+        },
+        {
+          "index": 58,
+          "name": "common carotid artery left",
+          "key": "common_carotid_artery_left"
+        },
+        {
+          "index": 59,
+          "name": "brachiocephalic vein left",
+          "key": "brachiocephalic_vein_left"
+        },
+        {
+          "index": 60,
+          "name": "brachiocephalic vein right",
+          "key": "brachiocephalic_vein_right"
+        },
+        {
+          "index": 61,
+          "name": "atrial appendage left",
+          "key": "atrial_appendage_left"
+        },
+        {
+          "index": 62,
+          "name": "superior vena cava",
+          "key": "superior_vena_cava"
+        },
+        {
+          "index": 63,
+          "name": "inferior vena cava",
+          "key": "inferior_vena_cava"
+        },
+        {
+          "index": 64,
+          "name": "portal vein and splenic vein",
+          "key": "portal_vein_and_splenic_vein"
+        },
+        {
+          "index": 65,
+          "name": "iliac artery left",
+          "key": "iliac_artery_left"
+        },
+        {
+          "index": 66,
+          "name": "iliac artery right",
+          "key": "iliac_artery_right"
+        },
+        {
+          "index": 67,
+          "name": "iliac vein left",
+          "key": "iliac_vena_left"
+        },
+        {
+          "index": 68,
+          "name": "iliac vein right",
+          "key": "iliac_vena_right"
+        },
+        {
+          "index": 69,
+          "name": "humerus left",
+          "key": "humerus_left"
+        },
+        {
+          "index": 70,
+          "name": "humerus right",
+          "key": "humerus_right"
+        },
+        {
+          "index": 71,
+          "name": "scapula left",
+          "key": "scapula_left"
+        },
+        {
+          "index": 72,
+          "name": "scapula right",
+          "key": "scapula_right"
+        },
+        {
+          "index": 73,
+          "name": "clavicle left",
+          "key": "clavicula_left"
+        },
+        {
+          "index": 74,
+          "name": "clavicle right",
+          "key": "clavicula_right"
+        },
+        {
+          "index": 75,
+          "name": "femur left",
+          "key": "femur_left"
+        },
+        {
+          "index": 76,
+          "name": "femur right",
+          "key": "femur_right"
+        },
+        {
+          "index": 77,
+          "name": "hip left",
+          "key": "hip_left"
+        },
+        {
+          "index": 78,
+          "name": "hip right",
+          "key": "hip_right"
+        },
+        {
+          "index": 79,
+          "name": "spinal cord",
+          "key": "spinal_cord"
+        },
+        {
+          "index": 80,
+          "name": "gluteus maximus left",
+          "key": "gluteus_maximus_left"
+        },
+        {
+          "index": 81,
+          "name": "gluteus maximus right",
+          "key": "gluteus_maximus_right"
+        },
+        {
+          "index": 82,
+          "name": "gluteus medius left",
+          "key": "gluteus_medius_left"
+        },
+        {
+          "index": 83,
+          "name": "gluteus medius right",
+          "key": "gluteus_medius_right"
+        },
+        {
+          "index": 84,
+          "name": "gluteus minimus left",
+          "key": "gluteus_minimus_left"
+        },
+        {
+          "index": 85,
+          "name": "gluteus minimus right",
+          "key": "gluteus_minimus_right"
+        },
+        {
+          "index": 86,
+          "name": "autochthonous back muscles left",
+          "key": "autochthon_left"
+        },
+        {
+          "index": 87,
+          "name": "autochthonous back muscles right",
+          "key": "autochthon_right"
+        },
+        {
+          "index": 88,
+          "name": "iliopsoas left",
+          "key": "iliopsoas_left"
+        },
+        {
+          "index": 89,
+          "name": "iliopsoas right",
+          "key": "iliopsoas_right"
+        },
+        {
+          "index": 90,
+          "name": "brain",
+          "key": "brain"
+        },
+        {
+          "index": 91,
+          "name": "skull",
+          "key": "skull"
+        },
+        {
+          "index": 92,
+          "name": "rib left 1",
+          "key": "rib_left_1"
+        },
+        {
+          "index": 93,
+          "name": "rib left 2",
+          "key": "rib_left_2"
+        },
+        {
+          "index": 94,
+          "name": "rib left 3",
+          "key": "rib_left_3"
+        },
+        {
+          "index": 95,
+          "name": "rib left 4",
+          "key": "rib_left_4"
+        },
+        {
+          "index": 96,
+          "name": "rib left 5",
+          "key": "rib_left_5"
+        },
+        {
+          "index": 97,
+          "name": "rib left 6",
+          "key": "rib_left_6"
+        },
+        {
+          "index": 98,
+          "name": "rib left 7",
+          "key": "rib_left_7"
+        },
+        {
+          "index": 99,
+          "name": "rib left 8",
+          "key": "rib_left_8"
+        },
+        {
+          "index": 100,
+          "name": "rib left 9",
+          "key": "rib_left_9"
+        },
+        {
+          "index": 101,
+          "name": "rib left 10",
+          "key": "rib_left_10"
+        },
+        {
+          "index": 102,
+          "name": "rib left 11",
+          "key": "rib_left_11"
+        },
+        {
+          "index": 103,
+          "name": "rib left 12",
+          "key": "rib_left_12"
+        },
+        {
+          "index": 104,
+          "name": "rib right 1",
+          "key": "rib_right_1"
+        },
+        {
+          "index": 105,
+          "name": "rib right 2",
+          "key": "rib_right_2"
+        },
+        {
+          "index": 106,
+          "name": "rib right 3",
+          "key": "rib_right_3"
+        },
+        {
+          "index": 107,
+          "name": "rib right 4",
+          "key": "rib_right_4"
+        },
+        {
+          "index": 108,
+          "name": "rib right 5",
+          "key": "rib_right_5"
+        },
+        {
+          "index": 109,
+          "name": "rib right 6",
+          "key": "rib_right_6"
+        },
+        {
+          "index": 110,
+          "name": "rib right 7",
+          "key": "rib_right_7"
+        },
+        {
+          "index": 111,
+          "name": "rib right 8",
+          "key": "rib_right_8"
+        },
+        {
+          "index": 112,
+          "name": "rib right 9",
+          "key": "rib_right_9"
+        },
+        {
+          "index": 113,
+          "name": "rib right 10",
+          "key": "rib_right_10"
+        },
+        {
+          "index": 114,
+          "name": "rib right 11",
+          "key": "rib_right_11"
+        },
+        {
+          "index": 115,
+          "name": "rib right 12",
+          "key": "rib_right_12"
+        },
+        {
+          "index": 116,
+          "name": "sternum",
+          "key": "sternum"
+        },
+        {
+          "index": 117,
+          "name": "costal cartilages",
+          "key": "costal_cartilages"
+        }
+      ],
+      "weightsLicense": "CC-BY-4.0",
+      "dataLicense": "CC-BY-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_totalsegmentator-ct",
+      "revision": "80fc0597a41457c9897a12f7ef952b48fa433f2d",
+      "nnunetDataset": "Dataset839_TotalSegmentator_single_model",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "trials2025-task3",
+      "name": "trials2025-task3",
+      "label": "trials2025 task3",
+      "description": "Four-phase abdominal CT (non-contrast, arterial, portal venous, delayed) of 80 patients from the TriALS 2025 challenge (Task 3; multi-centre; the 80 patients of the TriALS release on Hugging Face, including the 60 Ain Shams patients of the TriALS 2024 training set).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "liver lesion",
+        "liver (TotalSegmentator prediction)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "liver lesion",
+          "key": "lesion"
+        },
+        {
+          "index": 2,
+          "name": "liver (TotalSegmentator prediction)",
+          "key": "liver"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "CC-BY-NC-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_trials2025-task3",
+      "revision": "a4f5af61ed889a1400e5dc7632a47433a06a2bbb",
+      "nnunetDataset": "Dataset372_TriALS_Task3_all_phases",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "veela",
+      "name": "veela",
+      "label": "veela",
+      "description": "Contrast-enhanced upper-abdominal CT (portal venous phase) of healthy potential living liver donors from Dokuz Eylul University, with segmentations of the liver, hepatic veins and portal veins from the VEELA 2025 challenge.",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "liver",
+        "hepatic veins",
+        "portal veins"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "liver",
+          "key": "liver"
+        },
+        {
+          "index": 2,
+          "name": "hepatic veins",
+          "key": "hepatic vessels"
+        },
+        {
+          "index": 3,
+          "name": "portal veins",
+          "key": "portal vessels"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "mixed (see per source)",
+      "repoId": "MIC-DKFZ/nnUNet_veela",
+      "revision": "552934d9fb8b694d1716f46d062b475f30f3f4a0",
+      "nnunetDataset": "Dataset164_VEELA2025",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "verse2019",
+      "name": "verse2019",
+      "label": "verse2019",
+      "description": "Spine CT (multi-detector CT, TUM Munich) of the VerSe 2019 challenge (MICCAI 2019) with vertebra-level segmentations (C1-L6).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "C1 vertebra",
+        "C2 vertebra",
+        "C3 vertebra",
+        "C4 vertebra",
+        "C5 vertebra",
+        "C6 vertebra",
+        "C7 vertebra",
+        "T1 vertebra",
+        "T2 vertebra",
+        "T3 vertebra",
+        "T4 vertebra",
+        "T5 vertebra",
+        "T6 vertebra",
+        "T7 vertebra",
+        "T8 vertebra",
+        "T9 vertebra",
+        "T10 vertebra",
+        "T11 vertebra",
+        "T12 vertebra",
+        "L1 vertebra",
+        "L2 vertebra",
+        "L3 vertebra",
+        "L4 vertebra",
+        "L5 vertebra",
+        "L6 vertebra (sixth lumbar vertebra, anatomical variant)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "C1 vertebra",
+          "key": "C1"
+        },
+        {
+          "index": 2,
+          "name": "C2 vertebra",
+          "key": "C2"
+        },
+        {
+          "index": 3,
+          "name": "C3 vertebra",
+          "key": "C3"
+        },
+        {
+          "index": 4,
+          "name": "C4 vertebra",
+          "key": "C4"
+        },
+        {
+          "index": 5,
+          "name": "C5 vertebra",
+          "key": "C5"
+        },
+        {
+          "index": 6,
+          "name": "C6 vertebra",
+          "key": "C6"
+        },
+        {
+          "index": 7,
+          "name": "C7 vertebra",
+          "key": "C7"
+        },
+        {
+          "index": 8,
+          "name": "T1 vertebra",
+          "key": "T1"
+        },
+        {
+          "index": 9,
+          "name": "T2 vertebra",
+          "key": "T2"
+        },
+        {
+          "index": 10,
+          "name": "T3 vertebra",
+          "key": "T3"
+        },
+        {
+          "index": 11,
+          "name": "T4 vertebra",
+          "key": "T4"
+        },
+        {
+          "index": 12,
+          "name": "T5 vertebra",
+          "key": "T5"
+        },
+        {
+          "index": 13,
+          "name": "T6 vertebra",
+          "key": "T6"
+        },
+        {
+          "index": 14,
+          "name": "T7 vertebra",
+          "key": "T7"
+        },
+        {
+          "index": 15,
+          "name": "T8 vertebra",
+          "key": "T8"
+        },
+        {
+          "index": 16,
+          "name": "T9 vertebra",
+          "key": "T9"
+        },
+        {
+          "index": 17,
+          "name": "T10 vertebra",
+          "key": "T10"
+        },
+        {
+          "index": 18,
+          "name": "T11 vertebra",
+          "key": "T11"
+        },
+        {
+          "index": 19,
+          "name": "T12 vertebra",
+          "key": "T12"
+        },
+        {
+          "index": 20,
+          "name": "L1 vertebra",
+          "key": "L1"
+        },
+        {
+          "index": 21,
+          "name": "L2 vertebra",
+          "key": "L2"
+        },
+        {
+          "index": 22,
+          "name": "L3 vertebra",
+          "key": "L3"
+        },
+        {
+          "index": 23,
+          "name": "L4 vertebra",
+          "key": "L4"
+        },
+        {
+          "index": 24,
+          "name": "L5 vertebra",
+          "key": "L5"
+        },
+        {
+          "index": 25,
+          "name": "L6 vertebra (sixth lumbar vertebra, anatomical variant)",
+          "key": "L6"
+        }
+      ],
+      "weightsLicense": "CC-BY-SA-4.0",
+      "dataLicense": "CC-BY-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_verse2019",
+      "revision": "11ef6c263c129458965151cceb18017aa1286577",
+      "nnunetDataset": "Dataset078_VerSe2019",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "verse2020",
+      "name": "verse2020",
+      "label": "verse2020",
+      "description": "Spine CT (multi-detector CT, multi-vendor) of the VerSe 2020 challenge (MICCAI 2020) with vertebra-level segmentations (C1-L6, T13).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "C1 vertebra",
+        "C2 vertebra",
+        "C3 vertebra",
+        "C4 vertebra",
+        "C5 vertebra",
+        "C6 vertebra",
+        "C7 vertebra",
+        "T1 vertebra",
+        "T2 vertebra",
+        "T3 vertebra",
+        "T4 vertebra",
+        "T5 vertebra",
+        "T6 vertebra",
+        "T7 vertebra",
+        "T8 vertebra",
+        "T9 vertebra",
+        "T10 vertebra",
+        "T11 vertebra",
+        "T12 vertebra",
+        "L1 vertebra",
+        "L2 vertebra",
+        "L3 vertebra",
+        "L4 vertebra",
+        "L5 vertebra",
+        "L6 vertebra (sixth lumbar vertebra, anatomical variant)",
+        "sacrum",
+        "coccyx",
+        "T13 vertebra (thirteenth thoracic vertebra, anatomical variant)"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "C1 vertebra",
+          "key": "C1"
+        },
+        {
+          "index": 2,
+          "name": "C2 vertebra",
+          "key": "C2"
+        },
+        {
+          "index": 3,
+          "name": "C3 vertebra",
+          "key": "C3"
+        },
+        {
+          "index": 4,
+          "name": "C4 vertebra",
+          "key": "C4"
+        },
+        {
+          "index": 5,
+          "name": "C5 vertebra",
+          "key": "C5"
+        },
+        {
+          "index": 6,
+          "name": "C6 vertebra",
+          "key": "C6"
+        },
+        {
+          "index": 7,
+          "name": "C7 vertebra",
+          "key": "C7"
+        },
+        {
+          "index": 8,
+          "name": "T1 vertebra",
+          "key": "T1"
+        },
+        {
+          "index": 9,
+          "name": "T2 vertebra",
+          "key": "T2"
+        },
+        {
+          "index": 10,
+          "name": "T3 vertebra",
+          "key": "T3"
+        },
+        {
+          "index": 11,
+          "name": "T4 vertebra",
+          "key": "T4"
+        },
+        {
+          "index": 12,
+          "name": "T5 vertebra",
+          "key": "T5"
+        },
+        {
+          "index": 13,
+          "name": "T6 vertebra",
+          "key": "T6"
+        },
+        {
+          "index": 14,
+          "name": "T7 vertebra",
+          "key": "T7"
+        },
+        {
+          "index": 15,
+          "name": "T8 vertebra",
+          "key": "T8"
+        },
+        {
+          "index": 16,
+          "name": "T9 vertebra",
+          "key": "T9"
+        },
+        {
+          "index": 17,
+          "name": "T10 vertebra",
+          "key": "T10"
+        },
+        {
+          "index": 18,
+          "name": "T11 vertebra",
+          "key": "T11"
+        },
+        {
+          "index": 19,
+          "name": "T12 vertebra",
+          "key": "T12"
+        },
+        {
+          "index": 20,
+          "name": "L1 vertebra",
+          "key": "L1"
+        },
+        {
+          "index": 21,
+          "name": "L2 vertebra",
+          "key": "L2"
+        },
+        {
+          "index": 22,
+          "name": "L3 vertebra",
+          "key": "L3"
+        },
+        {
+          "index": 23,
+          "name": "L4 vertebra",
+          "key": "L4"
+        },
+        {
+          "index": 24,
+          "name": "L5 vertebra",
+          "key": "L5"
+        },
+        {
+          "index": 25,
+          "name": "L6 vertebra (sixth lumbar vertebra, anatomical variant)",
+          "key": "L6"
+        },
+        {
+          "index": 26,
+          "name": "sacrum",
+          "key": "sacrum"
+        },
+        {
+          "index": 27,
+          "name": "coccyx",
+          "key": "coccyx"
+        },
+        {
+          "index": 28,
+          "name": "T13 vertebra (thirteenth thoracic vertebra, anatomical variant)",
+          "key": "T13"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-SA-4.0",
+      "dataLicense": "CC-BY-SA-4.0",
+      "repoId": "MIC-DKFZ/nnUNet_verse2020",
+      "revision": "3103cc739400250f1b047fe5ddb6e562855a4567",
+      "nnunetDataset": "Dataset079_VerSe2020",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    },
+    {
+      "id": "word",
+      "name": "word",
+      "label": "word",
+      "description": "Abdominal CT scans (radiotherapy patients, single Chinese center) with 16 organ labels from the WORD dataset (liver, spleen, kidneys, stomach, gallbladder, esophagus, pancreas, duodenum, colon, intestine, adrenal glands, rectum, bladder, femoral heads).",
+      "modalities": [
+        "CT"
+      ],
+      "channel": "CT",
+      "category": "Segmentation",
+      "segments": [
+        "liver",
+        "spleen",
+        "left kidney",
+        "right kidney",
+        "stomach",
+        "gallbladder",
+        "esophagus",
+        "pancreas",
+        "duodenum",
+        "colon",
+        "intestine",
+        "adrenal",
+        "rectum",
+        "bladder",
+        "Head of femur L",
+        "Head of femur R"
+      ],
+      "labels": [
+        {
+          "index": 1,
+          "name": "liver",
+          "key": "liver"
+        },
+        {
+          "index": 2,
+          "name": "spleen",
+          "key": "spleen"
+        },
+        {
+          "index": 3,
+          "name": "left kidney",
+          "key": "left_kidney"
+        },
+        {
+          "index": 4,
+          "name": "right kidney",
+          "key": "right_kidney"
+        },
+        {
+          "index": 5,
+          "name": "stomach",
+          "key": "stomach"
+        },
+        {
+          "index": 6,
+          "name": "gallbladder",
+          "key": "gallbladder"
+        },
+        {
+          "index": 7,
+          "name": "esophagus",
+          "key": "esophagus"
+        },
+        {
+          "index": 8,
+          "name": "pancreas",
+          "key": "pancreas"
+        },
+        {
+          "index": 9,
+          "name": "duodenum",
+          "key": "duodenum"
+        },
+        {
+          "index": 10,
+          "name": "colon",
+          "key": "colon"
+        },
+        {
+          "index": 11,
+          "name": "intestine",
+          "key": "intestine"
+        },
+        {
+          "index": 12,
+          "name": "adrenal",
+          "key": "adrenal"
+        },
+        {
+          "index": 13,
+          "name": "rectum",
+          "key": "rectum"
+        },
+        {
+          "index": 14,
+          "name": "bladder",
+          "key": "bladder"
+        },
+        {
+          "index": 15,
+          "name": "Head of femur L",
+          "key": "Head_of_femur_L"
+        },
+        {
+          "index": 16,
+          "name": "Head of femur R",
+          "key": "Head_of_femur_R"
+        }
+      ],
+      "weightsLicense": "CC-BY-NC-4.0",
+      "dataLicense": "WORD terms (academic research only, no commercial use; repository states GPL-3.0)",
+      "repoId": "MIC-DKFZ/nnUNet_word",
+      "revision": "e160b9f812e88d8c052678beae7526394f5c33d1",
+      "nnunetDataset": "Dataset654_word",
+      "regionBased": false,
+      "fileEnding": ".nii.gz"
+    }
+  ],
+  "deferredMultiChannel": [
+    "autopet2023",
+    "brain-mets-lung-mri",
+    "brats2021",
+    "brats2024-africa",
+    "brats2024-gli",
+    "brats2024-goat",
+    "brats2024-met",
+    "brats2024-ped",
+    "hecktor2022",
+    "isles2022",
+    "mama-mia",
+    "mrbrains2018",
+    "msd-braintumour",
+    "msd-prostate",
+    "upenn-gbm",
+    "wmh2017"
+  ]
+}

@@ -23,6 +23,7 @@ ENTRYPOINTS: Dict[str, Optional[str]] = {
     "flexray": "flexray/flexray_docker.py",
     "impactseg": "impactseg/impactseg_docker.py",
     "fennecseg": "fennecseg/fennecseg_docker.py",
+    "nnunet": "nnunet/nnunet_docker.py",
     "segmesh": "segmesh/segmesh.py",
 }
 
@@ -37,6 +38,7 @@ ALTERNATE_SCRIPTS: Dict[str, List[str]] = {
     "flexray": ["flexray/flexray.py"],
     "impactseg": ["impactseg/impactseg.py"],
     "fennecseg": ["fennecseg/fennecseg.py"],
+    "nnunet": ["nnunet/nnunet.py"],
 }
 
 
